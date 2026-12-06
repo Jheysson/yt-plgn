@@ -49,6 +49,14 @@ Run the tests:
 node test.js
 ```
 
+Build the Chrome Web Store upload (runtime files only, versioned from the manifest):
+
+```sh
+./package.sh
+```
+
+See `PUBLISHING.md` for the store steps, listing copy and the privacy tab.
+
 ## Roadmap ideas
 
 - **Speed ramp**: raise the speed every N loops (60% → 70% → … → 100%), like practicing with a metronome.
