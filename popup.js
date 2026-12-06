@@ -7,6 +7,7 @@ const SLOT_NUMBERS = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 
 let settings = { ...YTP.DEFAULT_SETTINGS };
 let videoKey = null;
+let tabId = null;
 let data = { slots: {} };
 
 const el = (tag, props = {}, ...kids) => {
@@ -16,6 +17,7 @@ const el = (tag, props = {}, ...kids) => {
 };
 
 const modKeys = (modifier) => (modifier === 'alt' ? [isMac ? '⌥ Option' : 'Alt'] : []);
+const modLabel = (modifier) => (modifier === 'alt' ? (isMac ? 'Option' : 'Alt') + ' + ' : '');
 
 function localize() {
   document.documentElement.lang = chrome.i18n.getUILanguage();
@@ -92,8 +94,16 @@ function buildRow(n) {
     },
   );
   const clear = el('button', { type: 'button', className: 'clear', textContent: '✕', ariaLabel: YTP.t('clearSlot', n) });
+  // The jump key belongs on the slot it jumps to, not only in the settings sheet.
+  const badge = filled
+    ? el('button', {
+        type: 'button', className: 'badge', textContent: n, title: YTP.t('jumpToSlot', n),
+        ariaLabel: `${YTP.t('jumpToSlot', n)} · ${modLabel(settings.modifier)}${n}`,
+      })
+    : el('span', { className: 'badge', textContent: n, 'aria-hidden': 'true' });
+  if (filled) badge.addEventListener('click', () => jumpToSlot(n));
   const row = el('li', { className: filled ? 'card filled' : 'card' },
-    el('span', { className: 'badge', textContent: n, 'aria-hidden': 'true' }),
+    badge,
     el('span', { className: 'fields' }, name, time),
     speed,
     clear);
@@ -136,14 +146,13 @@ function showStatus(msg) {
 
 // Saves the moment the video is at right now, so the popup button matches what a hotkey would record.
 async function saveCurrentMoment() {
-  if (!videoKey) return;
+  if (!videoKey || !tabId) return;
   const slot = SLOT_NUMBERS.find((n) => !data.slots[n]);
   if (!slot) return showStatus(YTP.t('saveNoSlot'));
 
-  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   let state;
   try {
-    state = await chrome.tabs.sendMessage(tab.id, { type: 'ytp:state' });
+    state = await chrome.tabs.sendMessage(tabId, { type: 'ytp:state' });
   } catch {
     return showStatus(YTP.t('saveFailed'));
   }
@@ -154,6 +163,16 @@ async function saveCurrentMoment() {
   await persist();
   render();
   showStatus(YTP.t('savedInSlot', slot));
+}
+
+async function jumpToSlot(slot) {
+  if (!tabId) return;
+  try {
+    await chrome.tabs.sendMessage(tabId, { type: 'ytp:jump', slot });
+    showStatus(YTP.t('jumpedTo', slot));
+  } catch {
+    showStatus(YTP.t('saveFailed'));
+  }
 }
 
 function render() {
@@ -280,6 +299,7 @@ async function initVideo() {
     return;
   }
   videoKey = `video:${id}`;
+  tabId = tab?.id ?? null;
   data = (await chrome.storage.local.get(videoKey))[videoKey] || { slots: {} };
   $('#title').textContent = data.title || (tab.title || '').replace(/ - YouTube$/, '');
   $('#title').title = $('#title').textContent;

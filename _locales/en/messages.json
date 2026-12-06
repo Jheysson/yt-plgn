@@ -98,6 +98,12 @@
   "confirmClear": {
     "message": "Click again to confirm"
   },
+  "jumpToSlot": {
+    "message": "Jump to slot $1"
+  },
+  "jumpedTo": {
+    "message": "Jumped to slot $1"
+  },
   "savedInSlot": {
     "message": "Saved in slot $1"
   },

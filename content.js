@@ -107,7 +107,13 @@
   // The popup asks for the live position so its save button records the same moment a hotkey would.
   chrome.runtime.onMessage.addListener((msg, _sender, reply) => {
     const video = getVideo();
-    if (msg?.type !== 'ytp:state' || !video) return;
-    reply({ id: YTP.videoIdFromUrl(location.href), t: video.currentTime, rate: YTP.roundRate(video.playbackRate) });
+    const id = YTP.videoIdFromUrl(location.href);
+    if (!video || !id) return;
+    if (msg?.type === 'ytp:state') {
+      reply({ id, t: video.currentTime, rate: YTP.roundRate(video.playbackRate) });
+    } else if (msg?.type === 'ytp:jump') {
+      handle({ action: 'jump', slot: msg.slot }, video, id);
+      reply({ ok: true });
+    }
   });
 })();

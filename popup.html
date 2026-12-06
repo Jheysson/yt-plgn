@@ -49,6 +49,9 @@
     .badge { display: grid; place-items: center; height: 28px; border-radius: 7px; border: 1px solid var(--line);
              background: var(--surface-2); color: var(--muted); font: 650 12px var(--mono); }
     li.filled .badge { background: var(--live); border-color: transparent; color: var(--on-live); }
+    button.badge { cursor: pointer; font-family: var(--mono); }
+    button.badge:hover { filter: brightness(1.12); }
+    button.badge:active { transform: translateY(1px); }
     .fields { display: grid; gap: 1px; }
     .fields input { width: 100%; font: inherit; padding: 0; border: 0; border-radius: 3px; background: none; color: var(--fg); }
     .fields input.name { font-size: 12.5px; font-weight: 550; }

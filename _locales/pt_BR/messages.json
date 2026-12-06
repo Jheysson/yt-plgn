@@ -98,6 +98,12 @@
   "confirmClear": {
     "message": "Clique de novo para confirmar"
   },
+  "jumpToSlot": {
+    "message": "Ir para o slot $1"
+  },
+  "jumpedTo": {
+    "message": "Você foi para o slot $1"
+  },
   "savedInSlot": {
     "message": "Salvo no slot $1"
   },
