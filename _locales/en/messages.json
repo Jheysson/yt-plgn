@@ -1,49 +1,131 @@
 {
-  "extName": { "message": "YT Practice Checkpoints" },
-  "extDescription": { "message": "Save moments of a YouTube video and jump back to them with a shortcut, each at its own speed. Loop sections to practice music." },
-
-  "saveMoment": { "message": "Save this moment" },
-  "checkpointsTitle": { "message": "Checkpoints for this video" },
-  "noVideo": { "message": "Open a YouTube video to see its checkpoints." },
-  "noCheckpoints": { "message": "No checkpoints yet. Press the shortcut while the video plays, or type a time below." },
-
-  "namePlaceholder": { "message": "e.g. Chorus" },
-  "emptyPlaceholder": { "message": "empty" },
-  "slotName": { "message": "Slot $1 name" },
-  "slotTime": { "message": "Slot $1 time" },
-  "slotSpeed": { "message": "Slot $1 speed" },
-  "clearSlot": { "message": "Clear slot $1" },
-  "speedDown": { "message": "Slower for slot" },
-  "speedUp": { "message": "Faster for slot" },
-
-  "settingsTitle": { "message": "Settings" },
-  "close": { "message": "Close" },
-  "shortcutsTitle": { "message": "Shortcuts" },
-  "helpSave": { "message": "Save the current moment and speed" },
-  "helpJump": { "message": "Jump back to that moment at its saved speed" },
-  "helpLoop": { "message": "Set loop start, then end" },
-  "helpStop": { "message": "Stop the loop" },
-
-  "languageLabel": { "message": "Language" },
-  "languageAuto": { "message": "follows Chrome" },
-  "languageMissing": { "message": "not translated yet" },
-
-  "modifierLabel": { "message": "Shortcut key" },
-  "modifierAlt": { "message": "Alt / Option" },
-  "modifierNone": { "message": "None: replaces YouTube's 0–9 keys" },
-  "preRollLabel": { "message": "Start early (seconds)" },
-  "preRollHint": { "message": "Seconds before each checkpoint, so you can count in." },
-
-  "dataTitle": { "message": "Your data" },
-  "dataStored": { "message": "$1 videos · $2 slots" },
-  "clearThisVideo": { "message": "Clear this video's checkpoints" },
-  "confirmClear": { "message": "Click again to confirm" },
-
-  "toastSaved": { "message": "Saved in slot $1 · $2 at $3x" },
-  "toastEmpty": { "message": "Slot $1 is empty · press $2 to save this moment" },
-  "toastLoopStart": { "message": "Loop start · $1 · $2 for the end, $3 to stop" },
-  "toastLoopNeedStart": { "message": "Set the loop start first with $1" },
-  "toastLoopOrder": { "message": "Loop end must be after the start" },
-  "toastLooping": { "message": "Looping $1 – $2 · press $3 to stop" },
-  "toastLoopOff": { "message": "Loop off" }
+  "extName": {
+    "message": "YT Practice Checkpoints"
+  },
+  "extDescription": {
+    "message": "Save moments of a YouTube video and jump back to them with a shortcut, each at its own speed. Loop sections to practice music."
+  },
+  "saveMoment": {
+    "message": "Save this moment"
+  },
+  "checkpointsTitle": {
+    "message": "Checkpoints for this video"
+  },
+  "noVideo": {
+    "message": "Open a YouTube video to see its checkpoints."
+  },
+  "noCheckpoints": {
+    "message": "No checkpoints yet. Press the shortcut while the video plays, or type a time below."
+  },
+  "namePlaceholder": {
+    "message": "e.g. Chorus"
+  },
+  "emptyPlaceholder": {
+    "message": "empty"
+  },
+  "slotName": {
+    "message": "Slot $1 name"
+  },
+  "slotTime": {
+    "message": "Slot $1 time"
+  },
+  "slotSpeed": {
+    "message": "Slot $1 speed"
+  },
+  "clearSlot": {
+    "message": "Clear slot $1"
+  },
+  "speedDown": {
+    "message": "Slower for slot"
+  },
+  "speedUp": {
+    "message": "Faster for slot"
+  },
+  "settingsTitle": {
+    "message": "Settings"
+  },
+  "close": {
+    "message": "Close"
+  },
+  "shortcutsTitle": {
+    "message": "Shortcuts"
+  },
+  "helpSave": {
+    "message": "Save the current moment and speed"
+  },
+  "helpJump": {
+    "message": "Jump back to that moment at its saved speed"
+  },
+  "helpLoop": {
+    "message": "Set loop start, then end"
+  },
+  "helpStop": {
+    "message": "Stop the loop"
+  },
+  "languageLabel": {
+    "message": "Language"
+  },
+  "languageAuto": {
+    "message": "follows Chrome"
+  },
+  "languageMissing": {
+    "message": "not translated yet"
+  },
+  "modifierLabel": {
+    "message": "Shortcut key"
+  },
+  "modifierAlt": {
+    "message": "Alt / Option"
+  },
+  "modifierNone": {
+    "message": "None: replaces YouTube's 0–9 keys"
+  },
+  "preRollLabel": {
+    "message": "Start early (seconds)"
+  },
+  "preRollHint": {
+    "message": "Seconds before each checkpoint, so you can count in."
+  },
+  "dataTitle": {
+    "message": "Your data"
+  },
+  "dataStored": {
+    "message": "$1 videos · $2 slots"
+  },
+  "clearThisVideo": {
+    "message": "Clear this video's checkpoints"
+  },
+  "confirmClear": {
+    "message": "Click again to confirm"
+  },
+  "savedInSlot": {
+    "message": "Saved in slot $1"
+  },
+  "saveNoSlot": {
+    "message": "All 9 slots are in use. Clear one first."
+  },
+  "saveFailed": {
+    "message": "Couldn't reach the video. Reload the YouTube tab and try again."
+  },
+  "toastSaved": {
+    "message": "Saved in slot $1 · $2 at $3x"
+  },
+  "toastEmpty": {
+    "message": "Slot $1 is empty · press $2 to save this moment"
+  },
+  "toastLoopStart": {
+    "message": "Loop start · $1 · $2 for the end, $3 to stop"
+  },
+  "toastLoopNeedStart": {
+    "message": "Set the loop start first with $1"
+  },
+  "toastLoopOrder": {
+    "message": "Loop end must be after the start"
+  },
+  "toastLooping": {
+    "message": "Looping $1 – $2 · press $3 to stop"
+  },
+  "toastLoopOff": {
+    "message": "Loop off"
+  }
 }

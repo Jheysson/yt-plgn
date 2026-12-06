@@ -3,6 +3,7 @@ const $ = (sel) => document.querySelector(sel);
 const isMac = /Mac/i.test(navigator.userAgent);
 const SUPPORTED = ['en', 'es', 'fr', 'it', 'pt'];
 const STEP = 0.05;
+const SLOT_NUMBERS = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 
 let settings = { ...YTP.DEFAULT_SETTINGS };
 let videoKey = null;
@@ -124,9 +125,40 @@ function buildRow(n) {
   return row;
 }
 
+let statusTimer;
+function showStatus(msg) {
+  const node = $('#saveStatus');
+  node.textContent = msg;
+  node.hidden = false;
+  clearTimeout(statusTimer);
+  statusTimer = setTimeout(() => { node.hidden = true; }, 4000);
+}
+
+// Saves the moment the video is at right now, so the popup button matches what a hotkey would record.
+async function saveCurrentMoment() {
+  if (!videoKey) return;
+  const slot = SLOT_NUMBERS.find((n) => !data.slots[n]);
+  if (!slot) return showStatus(YTP.t('saveNoSlot'));
+
+  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+  let state;
+  try {
+    state = await chrome.tabs.sendMessage(tab.id, { type: 'ytp:state' });
+  } catch {
+    return showStatus(YTP.t('saveFailed'));
+  }
+  if (!state) return showStatus(YTP.t('saveFailed'));
+
+  data.slots[slot] = { t: Math.round(state.t * 10) / 10, rate: YTP.roundRate(state.rate), label: '' };
+  data.title ||= $('#title').textContent;
+  await persist();
+  render();
+  showStatus(YTP.t('savedInSlot', slot));
+}
+
 function render() {
   const filled = Object.keys(data.slots);
-  const rows = [1, 2, 3, 4, 5].map(buildRow);
+  const rows = SLOT_NUMBERS.map(buildRow);
   $('#slots').replaceChildren(...rows);
   $('#slots').hidden = false;
   $('#slots').ariaLabel = YTP.t('checkpointsTitle');
@@ -230,7 +262,15 @@ async function initSettings() {
 
 async function initVideo() {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-  const id = YTP.videoIdFromUrl(tab?.url);
+  let id = YTP.videoIdFromUrl(tab?.url);
+  // Without the tabs permission tab.url can be empty; the page itself knows which video it is.
+  if (!id && tab?.id) {
+    try {
+      id = (await chrome.tabs.sendMessage(tab.id, { type: 'ytp:state' }))?.id ?? null;
+    } catch {
+      id = null;
+    }
+  }
   if (!id) {
     $('#noVideo').textContent = YTP.t('noVideo');
     $('#noVideo').hidden = false;
@@ -243,6 +283,8 @@ async function initVideo() {
   data = (await chrome.storage.local.get(videoKey))[videoKey] || { slots: {} };
   $('#title').textContent = data.title || (tab.title || '').replace(/ - YouTube$/, '');
   $('#title').title = $('#title').textContent;
+  $('#saveMoment').addEventListener('click', saveCurrentMoment);
+  $('#saveMoment').disabled = false;
   render();
 }
 

@@ -30,8 +30,11 @@
 
     .primary { display: flex; gap: 8px; padding: 12px 14px 4px; }
     .save-bar { flex: 1; min-width: 0; margin: 0; display: flex; align-items: center; justify-content: center; gap: 7px;
-                min-height: 38px; padding: 8px 10px; border-radius: 9px; background: var(--live); color: var(--on-live);
-                font-weight: 650; white-space: nowrap; }
+                min-height: 38px; padding: 8px 10px; border: 0; border-radius: 9px; background: var(--live); color: var(--on-live);
+                font: inherit; font-weight: 650; white-space: nowrap; cursor: pointer; }
+    .save-bar:hover { filter: brightness(1.08); }
+    .save-bar:active { transform: translateY(1px); }
+    .save-bar[disabled] { opacity: .6; cursor: default; transform: none; }
     .save-bar .dot { font-size: 9px; }
     .save-bar span.label { overflow: hidden; text-overflow: ellipsis; }
     kbd { font: 600 10px var(--mono); padding: 1px 5px; border-radius: 4px; background: color-mix(in srgb, var(--on-live) 20%, transparent); color: inherit; white-space: nowrap; }
@@ -119,13 +122,15 @@
   </header>
 
   <div class="primary">
-    <p class="save-bar">
+    <button class="save-bar" id="saveMoment" type="button" disabled>
       <span class="dot" aria-hidden="true">●</span>
       <span class="label" data-i18n="saveMoment"></span>
       <kbd id="saveKeys">+Shift+1–9</kbd>
-    </p>
+    </button>
     <button class="gear" id="openSettings" type="button" aria-label="Settings" aria-haspopup="dialog">⚙</button>
   </div>
+
+  <p class="notice" id="saveStatus" aria-live="polite" hidden></p>
 
   <p class="notice" id="noVideo" hidden></p>
   <ul class="slots" id="slots" hidden></ul>

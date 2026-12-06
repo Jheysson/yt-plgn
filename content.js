@@ -103,4 +103,11 @@
     if (YTP.videoIdFromUrl(location.href) !== loop.id) { loop = null; return; }
     if (e.target.currentTime >= loop.b) e.target.currentTime = loop.a;
   }, true);
+
+  // The popup asks for the live position so its save button records the same moment a hotkey would.
+  chrome.runtime.onMessage.addListener((msg, _sender, reply) => {
+    const video = getVideo();
+    if (msg?.type !== 'ytp:state' || !video) return;
+    reply({ id: YTP.videoIdFromUrl(location.href), t: video.currentTime, rate: YTP.roundRate(video.playbackRate) });
+  });
 })();

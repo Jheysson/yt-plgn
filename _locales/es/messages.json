@@ -1,49 +1,131 @@
 {
-  "extName": { "message": "YT Practice Checkpoints" },
-  "extDescription": { "message": "Guarda momentos de un video de YouTube y vuelve a ellos con un atajo, cada uno con su propia velocidad. Repite secciones en bucle para practicar música." },
-
-  "saveMoment": { "message": "Guardar este momento" },
-  "checkpointsTitle": { "message": "Checkpoints de este video" },
-  "noVideo": { "message": "Abre un video de YouTube para ver sus checkpoints." },
-  "noCheckpoints": { "message": "Todavía no hay checkpoints. Presiona el atajo mientras el video se reproduce, o escribe un tiempo abajo." },
-
-  "namePlaceholder": { "message": "ej. Coro" },
-  "emptyPlaceholder": { "message": "vacío" },
-  "slotName": { "message": "Nombre del slot $1" },
-  "slotTime": { "message": "Tiempo del slot $1" },
-  "slotSpeed": { "message": "Velocidad del slot $1" },
-  "clearSlot": { "message": "Borrar el slot $1" },
-  "speedDown": { "message": "Más lento en el slot" },
-  "speedUp": { "message": "Más rápido en el slot" },
-
-  "settingsTitle": { "message": "Configuración" },
-  "close": { "message": "Cerrar" },
-  "shortcutsTitle": { "message": "Atajos" },
-  "helpSave": { "message": "Guarda el momento y la velocidad actuales" },
-  "helpJump": { "message": "Vuelve a ese momento con su velocidad guardada" },
-  "helpLoop": { "message": "Marca el inicio del bucle y después el final" },
-  "helpStop": { "message": "Detiene el bucle" },
-
-  "languageLabel": { "message": "Idioma" },
-  "languageAuto": { "message": "sigue a Chrome" },
-  "languageMissing": { "message": "todavía sin traducir" },
-
-  "modifierLabel": { "message": "Tecla de atajo" },
-  "modifierAlt": { "message": "Alt / Option" },
-  "modifierNone": { "message": "Ninguna: reemplaza las teclas 0–9 de YouTube" },
-  "preRollLabel": { "message": "Empezar antes (segundos)" },
-  "preRollHint": { "message": "Segundos antes de cada checkpoint, para contar la entrada." },
-
-  "dataTitle": { "message": "Tus datos" },
-  "dataStored": { "message": "$1 videos · $2 slots" },
-  "clearThisVideo": { "message": "Borrar los checkpoints de este video" },
-  "confirmClear": { "message": "Haz clic otra vez para confirmar" },
-
-  "toastSaved": { "message": "Guardado en el slot $1 · $2 a $3x" },
-  "toastEmpty": { "message": "El slot $1 está vacío · presiona $2 para guardar este momento" },
-  "toastLoopStart": { "message": "Inicio del bucle · $1 · $2 para el final, $3 para pararlo" },
-  "toastLoopNeedStart": { "message": "Primero marca el inicio del bucle con $1" },
-  "toastLoopOrder": { "message": "El final del bucle debe ser después del inicio" },
-  "toastLooping": { "message": "Bucle $1 – $2 · presiona $3 para pararlo" },
-  "toastLoopOff": { "message": "Bucle detenido" }
+  "extName": {
+    "message": "YT Practice Checkpoints"
+  },
+  "extDescription": {
+    "message": "Guarda momentos de un video de YouTube y vuelve a ellos con un atajo, cada uno con su propia velocidad. Repite secciones en bucle para practicar música."
+  },
+  "saveMoment": {
+    "message": "Guardar este momento"
+  },
+  "checkpointsTitle": {
+    "message": "Checkpoints de este video"
+  },
+  "noVideo": {
+    "message": "Abre un video de YouTube para ver sus checkpoints."
+  },
+  "noCheckpoints": {
+    "message": "Todavía no hay checkpoints. Presiona el atajo mientras el video se reproduce, o escribe un tiempo abajo."
+  },
+  "namePlaceholder": {
+    "message": "ej. Coro"
+  },
+  "emptyPlaceholder": {
+    "message": "vacío"
+  },
+  "slotName": {
+    "message": "Nombre del slot $1"
+  },
+  "slotTime": {
+    "message": "Tiempo del slot $1"
+  },
+  "slotSpeed": {
+    "message": "Velocidad del slot $1"
+  },
+  "clearSlot": {
+    "message": "Borrar el slot $1"
+  },
+  "speedDown": {
+    "message": "Más lento en el slot"
+  },
+  "speedUp": {
+    "message": "Más rápido en el slot"
+  },
+  "settingsTitle": {
+    "message": "Configuración"
+  },
+  "close": {
+    "message": "Cerrar"
+  },
+  "shortcutsTitle": {
+    "message": "Atajos"
+  },
+  "helpSave": {
+    "message": "Guarda el momento y la velocidad actuales"
+  },
+  "helpJump": {
+    "message": "Vuelve a ese momento con su velocidad guardada"
+  },
+  "helpLoop": {
+    "message": "Marca el inicio del bucle y después el final"
+  },
+  "helpStop": {
+    "message": "Detiene el bucle"
+  },
+  "languageLabel": {
+    "message": "Idioma"
+  },
+  "languageAuto": {
+    "message": "sigue a Chrome"
+  },
+  "languageMissing": {
+    "message": "todavía sin traducir"
+  },
+  "modifierLabel": {
+    "message": "Tecla de atajo"
+  },
+  "modifierAlt": {
+    "message": "Alt / Option"
+  },
+  "modifierNone": {
+    "message": "Ninguna: reemplaza las teclas 0–9 de YouTube"
+  },
+  "preRollLabel": {
+    "message": "Empezar antes (segundos)"
+  },
+  "preRollHint": {
+    "message": "Segundos antes de cada checkpoint, para contar la entrada."
+  },
+  "dataTitle": {
+    "message": "Tus datos"
+  },
+  "dataStored": {
+    "message": "$1 videos · $2 slots"
+  },
+  "clearThisVideo": {
+    "message": "Borrar los checkpoints de este video"
+  },
+  "confirmClear": {
+    "message": "Haz clic otra vez para confirmar"
+  },
+  "savedInSlot": {
+    "message": "Guardado en el slot $1"
+  },
+  "saveNoSlot": {
+    "message": "Los 9 slots están ocupados. Borra uno primero."
+  },
+  "saveFailed": {
+    "message": "No pude leer el video. Recarga la pestaña de YouTube y vuelve a intentar."
+  },
+  "toastSaved": {
+    "message": "Guardado en el slot $1 · $2 a $3x"
+  },
+  "toastEmpty": {
+    "message": "El slot $1 está vacío · presiona $2 para guardar este momento"
+  },
+  "toastLoopStart": {
+    "message": "Inicio del bucle · $1 · $2 para el final, $3 para pararlo"
+  },
+  "toastLoopNeedStart": {
+    "message": "Primero marca el inicio del bucle con $1"
+  },
+  "toastLoopOrder": {
+    "message": "El final del bucle debe ser después del inicio"
+  },
+  "toastLooping": {
+    "message": "Bucle $1 – $2 · presiona $3 para pararlo"
+  },
+  "toastLoopOff": {
+    "message": "Bucle detenido"
+  }
 }

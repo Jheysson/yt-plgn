@@ -1,49 +1,131 @@
 {
-  "extName": { "message": "YT Practice Checkpoints" },
-  "extDescription": { "message": "Enregistrez des moments d'une vidéo YouTube et revenez-y avec un raccourci, chacun à sa propre vitesse. Répétez des sections en boucle pour travailler la musique." },
-
-  "saveMoment": { "message": "Enregistrer ce moment" },
-  "checkpointsTitle": { "message": "Checkpoints de cette vidéo" },
-  "noVideo": { "message": "Ouvrez une vidéo YouTube pour voir ses checkpoints." },
-  "noCheckpoints": { "message": "Pas encore de checkpoint. Appuyez sur le raccourci pendant la lecture, ou saisissez un temps ci-dessous." },
-
-  "namePlaceholder": { "message": "ex. Refrain" },
-  "emptyPlaceholder": { "message": "vide" },
-  "slotName": { "message": "Nom du slot $1" },
-  "slotTime": { "message": "Temps du slot $1" },
-  "slotSpeed": { "message": "Vitesse du slot $1" },
-  "clearSlot": { "message": "Effacer le slot $1" },
-  "speedDown": { "message": "Plus lent pour le slot" },
-  "speedUp": { "message": "Plus rapide pour le slot" },
-
-  "settingsTitle": { "message": "Paramètres" },
-  "close": { "message": "Fermer" },
-  "shortcutsTitle": { "message": "Raccourcis" },
-  "helpSave": { "message": "Enregistre le moment et la vitesse actuels" },
-  "helpJump": { "message": "Revient à ce moment avec sa vitesse enregistrée" },
-  "helpLoop": { "message": "Marque le début de la boucle, puis la fin" },
-  "helpStop": { "message": "Arrête la boucle" },
-
-  "languageLabel": { "message": "Langue" },
-  "languageAuto": { "message": "suit Chrome" },
-  "languageMissing": { "message": "pas encore traduit" },
-
-  "modifierLabel": { "message": "Touche de raccourci" },
-  "modifierAlt": { "message": "Alt / Option" },
-  "modifierNone": { "message": "Aucune : remplace les touches 0–9 de YouTube" },
-  "preRollLabel": { "message": "Commencer avant (secondes)" },
-  "preRollHint": { "message": "Secondes avant chaque checkpoint, pour compter l'entrée." },
-
-  "dataTitle": { "message": "Vos données" },
-  "dataStored": { "message": "$1 vidéos · $2 slots" },
-  "clearThisVideo": { "message": "Effacer les checkpoints de cette vidéo" },
-  "confirmClear": { "message": "Cliquez encore pour confirmer" },
-
-  "toastSaved": { "message": "Enregistré dans le slot $1 · $2 à $3x" },
-  "toastEmpty": { "message": "Le slot $1 est vide · appuyez sur $2 pour enregistrer ce moment" },
-  "toastLoopStart": { "message": "Début de la boucle · $1 · $2 pour la fin, $3 pour arrêter" },
-  "toastLoopNeedStart": { "message": "Marquez d'abord le début de la boucle avec $1" },
-  "toastLoopOrder": { "message": "La fin de la boucle doit être après le début" },
-  "toastLooping": { "message": "Boucle $1 – $2 · appuyez sur $3 pour arrêter" },
-  "toastLoopOff": { "message": "Boucle arrêtée" }
+  "extName": {
+    "message": "YT Practice Checkpoints"
+  },
+  "extDescription": {
+    "message": "Enregistrez des moments d'une vidéo YouTube et revenez-y avec un raccourci, chacun à sa propre vitesse. Répétez des sections en boucle pour travailler la musique."
+  },
+  "saveMoment": {
+    "message": "Enregistrer ce moment"
+  },
+  "checkpointsTitle": {
+    "message": "Checkpoints de cette vidéo"
+  },
+  "noVideo": {
+    "message": "Ouvrez une vidéo YouTube pour voir ses checkpoints."
+  },
+  "noCheckpoints": {
+    "message": "Pas encore de checkpoint. Appuyez sur le raccourci pendant la lecture, ou saisissez un temps ci-dessous."
+  },
+  "namePlaceholder": {
+    "message": "ex. Refrain"
+  },
+  "emptyPlaceholder": {
+    "message": "vide"
+  },
+  "slotName": {
+    "message": "Nom du slot $1"
+  },
+  "slotTime": {
+    "message": "Temps du slot $1"
+  },
+  "slotSpeed": {
+    "message": "Vitesse du slot $1"
+  },
+  "clearSlot": {
+    "message": "Effacer le slot $1"
+  },
+  "speedDown": {
+    "message": "Plus lent pour le slot"
+  },
+  "speedUp": {
+    "message": "Plus rapide pour le slot"
+  },
+  "settingsTitle": {
+    "message": "Paramètres"
+  },
+  "close": {
+    "message": "Fermer"
+  },
+  "shortcutsTitle": {
+    "message": "Raccourcis"
+  },
+  "helpSave": {
+    "message": "Enregistre le moment et la vitesse actuels"
+  },
+  "helpJump": {
+    "message": "Revient à ce moment avec sa vitesse enregistrée"
+  },
+  "helpLoop": {
+    "message": "Marque le début de la boucle, puis la fin"
+  },
+  "helpStop": {
+    "message": "Arrête la boucle"
+  },
+  "languageLabel": {
+    "message": "Langue"
+  },
+  "languageAuto": {
+    "message": "suit Chrome"
+  },
+  "languageMissing": {
+    "message": "pas encore traduit"
+  },
+  "modifierLabel": {
+    "message": "Touche de raccourci"
+  },
+  "modifierAlt": {
+    "message": "Alt / Option"
+  },
+  "modifierNone": {
+    "message": "Aucune : remplace les touches 0–9 de YouTube"
+  },
+  "preRollLabel": {
+    "message": "Commencer avant (secondes)"
+  },
+  "preRollHint": {
+    "message": "Secondes avant chaque checkpoint, pour compter l'entrée."
+  },
+  "dataTitle": {
+    "message": "Vos données"
+  },
+  "dataStored": {
+    "message": "$1 vidéos · $2 slots"
+  },
+  "clearThisVideo": {
+    "message": "Effacer les checkpoints de cette vidéo"
+  },
+  "confirmClear": {
+    "message": "Cliquez encore pour confirmer"
+  },
+  "savedInSlot": {
+    "message": "Enregistré dans le slot $1"
+  },
+  "saveNoSlot": {
+    "message": "Les 9 slots sont occupés. Effacez-en un d'abord."
+  },
+  "saveFailed": {
+    "message": "Impossible de lire la vidéo. Rechargez l'onglet YouTube et réessayez."
+  },
+  "toastSaved": {
+    "message": "Enregistré dans le slot $1 · $2 à $3x"
+  },
+  "toastEmpty": {
+    "message": "Le slot $1 est vide · appuyez sur $2 pour enregistrer ce moment"
+  },
+  "toastLoopStart": {
+    "message": "Début de la boucle · $1 · $2 pour la fin, $3 pour arrêter"
+  },
+  "toastLoopNeedStart": {
+    "message": "Marquez d'abord le début de la boucle avec $1"
+  },
+  "toastLoopOrder": {
+    "message": "La fin de la boucle doit être après le début"
+  },
+  "toastLooping": {
+    "message": "Boucle $1 – $2 · appuyez sur $3 pour arrêter"
+  },
+  "toastLoopOff": {
+    "message": "Boucle arrêtée"
+  }
 }
