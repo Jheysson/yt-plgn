@@ -16,8 +16,11 @@ const el = (tag, props = {}, ...kids) => {
   return node;
 };
 
-const modKeys = (modifier) => (modifier === 'alt' ? [isMac ? '⌥ Option' : 'Alt'] : []);
-const modLabel = (modifier) => (modifier === 'alt' ? (isMac ? 'Option' : 'Alt') + ' + ' : '');
+const ALT_KEY = isMac ? '⌥ Option' : 'Alt';
+const ALT_GLYPH = isMac ? '⌥' : 'Alt ';
+const modKeys = (modifier) => (modifier === 'alt' ? [ALT_KEY] : []);
+const modLabel = (modifier) => (modifier === 'alt' ? `${ALT_KEY} + ` : '');
+const modGlyph = (modifier) => (modifier === 'alt' ? ALT_GLYPH : '');
 
 function localize() {
   document.documentElement.lang = chrome.i18n.getUILanguage();
@@ -102,9 +105,12 @@ function buildRow(n) {
       })
     : el('span', { className: 'badge', textContent: n, 'aria-hidden': 'true' });
   if (filled) badge.addEventListener('click', () => jumpToSlot(n));
+  // The jump key has to be visible; an aria-label alone leaves it undiscoverable.
+  const jumpKey = el('kbd', { className: 'jump-key', textContent: `${modGlyph(settings.modifier)}${n}` });
+  const timeKids = filled ? [time, jumpKey] : [time];
   const row = el('li', { className: filled ? 'card filled' : 'card' },
     badge,
-    el('span', { className: 'fields' }, name, time),
+    el('span', { className: 'fields' }, name, el('span', { className: 'time-row' }, ...timeKids)),
     speed,
     clear);
   if (!filled) clear.hidden = true;
