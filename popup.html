@@ -4,73 +4,178 @@
   <meta charset="utf-8">
   <title data-i18n="extName"></title>
   <style>
-    :root { color-scheme: light dark; --muted: #6b6b6b; --line: #e3e3e3; --chip: #f0f0f0; --accent: #c00; }
-    @media (prefers-color-scheme: dark) { :root { --muted: #a0a0a0; --line: #3a3a3a; --chip: #2e2e2e; --accent: #ff4e45; } }
-    body { width: 380px; margin: 0; padding: 14px 16px 16px; font: 13px/1.45 system-ui, sans-serif; }
-    h1 { font-size: 15px; margin: 0; }
-    h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 16px 0 8px; }
-    .muted { color: var(--muted); }
-    .small { font-size: 12px; }
-    #video { margin: 2px 0 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    :root {
+      color-scheme: light dark;
+      --bg: #ffffff; --surface: #f6f7f9; --surface-2: #eceef2; --fg: #16181d; --muted: #5b626d;
+      --line: #e0e3e8; --live: #b3121a; --on-live: #ffffff; --ok: #0a6b3d; --focus: #1a5fd0; --warn: #96650a;
+      --field: #ffffff;
+      --font: system-ui, -apple-system, "Segoe UI", sans-serif;
+      --mono: ui-monospace, "SF Mono", Menlo, monospace;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg: #0f1115; --surface: #181b21; --surface-2: #21252d; --fg: #f2f4f7; --muted: #9aa3b2;
+              --line: #2c313a; --live: #ff4e45; --on-live: #1a0503; --ok: #4ad295; --focus: #8fb8ff; --warn: #e3b341;
+              --field: #1d2025; }
+    }
+    * { box-sizing: border-box; }
+    body { width: 380px; margin: 0; font: 13px/1.45 var(--font); background: var(--bg); color: var(--fg); }
+    .popup { position: relative; min-height: 220px; }
+    header { display: flex; gap: 10px; padding: 12px 14px; background: var(--surface); border-bottom: 1px solid var(--line); }
+    .thumb { width: 52px; height: 30px; flex: none; border-radius: 5px; display: grid; place-items: center;
+             background: linear-gradient(135deg, color-mix(in srgb, var(--live) 40%, var(--surface-2)), var(--surface-2));
+             color: var(--muted); font: 600 9px var(--mono); letter-spacing: .08em; }
+    .meta { min-width: 0; }
+    .meta h1 { font-size: 13px; margin: 0; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .meta p { margin: 1px 0 0; font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    .help { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-    .help li { display: grid; gap: 2px; }
-    .help li:first-child { padding: 8px 10px; border-radius: 8px; border-left: 3px solid var(--accent); background: var(--chip); }
-    .keys { display: flex; align-items: center; gap: 3px; flex-wrap: wrap; }
-    kbd { font: 600 11px ui-monospace, monospace; background: var(--chip); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 1px 5px; }
-    .help li:first-child kbd { background: Canvas; }
+    .primary { display: flex; gap: 8px; padding: 12px 14px 4px; }
+    .save-bar { flex: 1; min-width: 0; margin: 0; display: flex; align-items: center; justify-content: center; gap: 7px;
+                min-height: 38px; padding: 8px 10px; border-radius: 9px; background: var(--live); color: var(--on-live);
+                font-weight: 650; white-space: nowrap; }
+    .save-bar .dot { font-size: 9px; }
+    .save-bar span.label { overflow: hidden; text-overflow: ellipsis; }
+    kbd { font: 600 10px var(--mono); padding: 1px 5px; border-radius: 4px; background: color-mix(in srgb, var(--on-live) 20%, transparent); color: inherit; white-space: nowrap; }
+    .gear { width: 38px; flex: none; border-radius: 9px; border: 1px solid var(--line); background: var(--surface-2);
+            color: var(--fg); font-size: 15px; cursor: pointer; }
 
-    table { width: 100%; border-collapse: collapse; table-layout: fixed; }
-    th { text-align: left; font-weight: 600; font-size: 12px; color: var(--muted); padding: 0 3px 4px; }
-    td { padding: 2px 3px; }
-    th:nth-child(1) { width: 34px; } th:nth-child(3) { width: 68px; } th:nth-child(4) { width: 62px; } th:nth-child(5) { width: 24px; }
-    .slot { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--chip); font-weight: 600; }
-    tr.filled .slot { background: var(--accent); color: #fff; }
-    tr:not(.filled) input { opacity: .6; }
-    input, select { width: 100%; box-sizing: border-box; font: inherit; padding: 3px 5px; border: 1px solid var(--line); border-radius: 5px; background: Field; color: FieldText; }
-    input[aria-invalid="true"] { outline: 2px solid #d33; }
-    button.clear { border: 0; background: none; color: var(--muted); cursor: pointer; font-size: 14px; padding: 0; }
-    button.clear:hover { color: var(--accent); }
+    ul.slots { list-style: none; margin: 0; padding: 10px 14px 12px; display: grid; gap: 6px; }
+    li.card { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto auto; align-items: center; gap: 8px;
+              padding: 7px 9px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+    li.card > * { min-width: 0; }
+    li.card:focus-within { border-color: var(--muted); }
+    .badge { display: grid; place-items: center; height: 28px; border-radius: 7px; border: 1px solid var(--line);
+             background: var(--surface-2); color: var(--muted); font: 650 12px var(--mono); }
+    li.filled .badge { background: var(--live); border-color: transparent; color: var(--on-live); }
+    .fields { display: grid; gap: 1px; }
+    .fields input { width: 100%; font: inherit; padding: 0; border: 0; border-radius: 3px; background: none; color: var(--fg); }
+    .fields input.name { font-size: 12.5px; font-weight: 550; }
+    .fields input.time { font: 11px var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+    li.filled .fields input.time { color: var(--fg); }
+    .fields input::placeholder { color: var(--muted); font-weight: 400; }
+    .fields input:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+    .fields input[aria-invalid="true"] { outline: 2px solid var(--live); }
 
-    details { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 10px; }
-    summary { cursor: pointer; font-weight: 600; }
-    .field { display: grid; gap: 3px; margin-top: 10px; }
+    .speed { display: flex; align-items: center; gap: 1px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-2); padding: 1px; }
+    .speed button { width: 20px; height: 24px; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--muted); font: 14px var(--font); cursor: pointer; }
+    .speed button:hover { background: var(--line); color: var(--fg); }
+    .speed output { min-width: 44px; text-align: center; font: 600 11.5px var(--mono); font-variant-numeric: tabular-nums; }
+    li:not(.filled) .speed { opacity: .5; }
+    .clear { width: 22px; height: 26px; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--muted); font-size: 13px; cursor: pointer; }
+    .clear:hover { color: var(--live); }
+    .clear[hidden] { display: none; }
+
+    .notice { margin: 0; padding: 12px 14px 16px; color: var(--muted); font-size: 12px; }
+    footer { margin: 0; padding: 10px 14px 13px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 8px; font-size: 11.5px; color: var(--muted); }
+    footer[hidden] { display: none; }
+    footer .status { display: inline-flex; align-items: center; gap: 6px; }
+    footer .chips { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; }
+    footer .stop-label { font-size: 10.5px; }
+    footer .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); }
+
+    .scrim { display: none; }
+    .sheet { display: none; flex-direction: column; border-top: 1px solid var(--line); }
+    .sheet.open { display: flex; }
+    /* While settings are open the popup grows to fit them instead of scrolling a 400px sheet. */
+    body.sheet-open .primary, body.sheet-open .slots, body.sheet-open .notice, body.sheet-open #footer { display: none; }
+    .sheet-head { display: flex; align-items: center; gap: 8px; padding: 11px 14px; background: var(--surface); border-bottom: 1px solid var(--line); }
+    .sheet-head h2 { font-size: 13px; margin: 0; font-weight: 650; }
+    .sheet-head .close { margin-left: auto; width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface-2); color: var(--fg); font: 14px var(--font); cursor: pointer; }
+    .sheet-body { overflow-y: auto; padding: 2px 14px 14px; }
+    .group { padding: 10px 0; border-bottom: 1px solid var(--line); }
+    .group:last-child { border-bottom: 0; }
+    .group > h3 { font-size: 10.5px; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); margin: 0 0 7px; font-weight: 650; }
+    .keys-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+    .keys-list li { display: grid; gap: 1px; }
+    .keys-list .chips { display: flex; align-items: center; gap: 3px; flex-wrap: wrap; }
+    .keys-list kbd { background: var(--surface-2); border: 1px solid var(--line); border-bottom-width: 2px; color: var(--fg); font-size: 10px; padding: 1px 5px; }
+    .keys-list small { color: var(--muted); font-size: 11px; }
+    fieldset { border: 0; margin: 0; padding: 0; display: grid; gap: 6px; }
+    .opt { display: flex; align-items: center; gap: 8px; min-height: 30px; padding: 4px 8px; border: 1px solid var(--line);
+           border-radius: 8px; background: var(--surface); cursor: pointer; font-size: 12px; }
+    .opt input { accent-color: var(--live); margin: 0; flex: none; }
+    .opt:has(input:checked) { border-color: var(--live); background: color-mix(in srgb, var(--live) 10%, var(--surface)); }
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 28px; font-size: 12px; }
+    .row .count { color: var(--muted); font: 11px var(--mono); }
+    .stepper { display: flex; align-items: center; gap: 6px; }
+    .stepper button { width: 28px; height: 28px; border-radius: 7px; border: 1px solid var(--line); background: var(--surface-2); color: var(--fg); font: 14px var(--font); cursor: pointer; }
+    .stepper input { width: 58px; text-align: center; font: 600 12px var(--mono); padding: 5px; border-radius: 7px; border: 1px solid var(--line); background: var(--field); color: var(--fg); }
+    .stepper span { font-size: 10.5px; color: var(--muted); }
+    .danger { font: inherit; font-size: 11.5px; padding: 5px 9px; border-radius: 7px; border: 1px solid color-mix(in srgb, var(--warn) 45%, var(--line)); background: none; color: var(--warn); cursor: pointer; }
+    :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+    @media (prefers-reduced-motion: no-preference) {
+      .sheet { animation: rise .16s ease-out; }
+      @keyframes rise { from { transform: translateY(8px); opacity: .5 } to { transform: none; opacity: 1 } }
+    }
   </style>
 </head>
 <body>
+<main class="popup">
   <header>
-    <h1 data-i18n="extName"></h1>
-    <p id="video" class="muted"></p>
+    <div class="thumb" id="thumb" aria-hidden="true">YT</div>
+    <div class="meta">
+      <h1 id="title" data-i18n="extName"></h1>
+      <p id="subtitle"></p>
+    </div>
   </header>
 
-  <h2 data-i18n="howTitle"></h2>
-  <ol id="help" class="help"></ol>
+  <div class="primary">
+    <p class="save-bar">
+      <span class="dot" aria-hidden="true">●</span>
+      <span class="label" data-i18n="saveMoment"></span>
+      <kbd id="saveKeys">+Shift+1–9</kbd>
+    </p>
+    <button class="gear" id="openSettings" type="button" aria-label="Settings" aria-haspopup="dialog">⚙</button>
+  </div>
 
-  <section id="slotsSection" hidden>
-    <h2 data-i18n="checkpointsTitle"></h2>
-    <p id="emptyHint" class="muted small" data-i18n="noCheckpoints"></p>
-    <table>
-      <thead><tr><th data-i18n="colSlot"></th><th data-i18n="colName"></th><th data-i18n="colTime"></th><th data-i18n="colSpeed"></th><th></th></tr></thead>
-      <tbody id="slots"></tbody>
-    </table>
-    <p class="muted small" data-i18n="tipEdit"></p>
+  <p class="notice" id="noVideo" hidden></p>
+  <ul class="slots" id="slots" hidden></ul>
+  <p class="notice" id="emptyHint" hidden data-i18n="noCheckpoints"></p>
+
+  <footer id="footer" hidden>
+    <span class="status"><span class="dot" aria-hidden="true"></span><span data-i18n="helpLoop"></span></span>
+    <span class="chips" id="loopKeys"></span>
+  </footer>
+
+  <section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="sheet-head">
+      <h2 id="sheetTitle" data-i18n="settingsTitle"></h2>
+      <button class="close" id="closeSettings" type="button" aria-label="Close">✕</button>
+    </div>
+    <div class="sheet-body">
+      <div class="group">
+        <h3 data-i18n="shortcutsTitle"></h3>
+        <ul class="keys-list" id="shortcutList"></ul>
+      </div>
+      <div class="group">
+        <h3 data-i18n="languageLabel"></h3>
+        <div class="row"><span id="languageName"></span><span class="count" id="languageNote"></span></div>
+      </div>
+      <div class="group">
+        <h3 data-i18n="modifierLabel"></h3>
+        <fieldset id="modifierGroup">
+          <label class="opt"><input type="radio" name="modifier" value="alt"><span data-i18n="modifierAlt"></span></label>
+          <label class="opt"><input type="radio" name="modifier" value="none"><span data-i18n="modifierNone"></span></label>
+        </fieldset>
+      </div>
+      <div class="group">
+        <h3><label for="preRoll" data-i18n="preRollLabel"></label></h3>
+        <div class="stepper">
+          <button type="button" id="preRollDown" aria-label="-">−</button>
+          <input id="preRoll" type="text" inputmode="decimal" value="0">
+          <button type="button" id="preRollUp" aria-label="+">+</button>
+          <span data-i18n="preRollHint"></span>
+        </div>
+      </div>
+      <div class="group">
+        <h3 data-i18n="dataTitle"></h3>
+        <div class="row"><span id="dataCount"></span></div>
+        <div class="row"><button class="danger" id="clearVideo" type="button"></button></div>
+      </div>
+    </div>
   </section>
+</main>
 
-  <details>
-    <summary data-i18n="settingsTitle"></summary>
-    <label class="field"><span data-i18n="modifierLabel"></span>
-      <select id="modifier">
-        <option value="alt" data-i18n="modifierAlt"></option>
-        <option value="none" data-i18n="modifierNone"></option>
-      </select>
-    </label>
-    <label class="field"><span data-i18n="preRollLabel"></span>
-      <input id="preRoll" type="number" min="0" max="30" step="0.5">
-      <span class="muted small" data-i18n="preRollHint"></span>
-    </label>
-  </details>
-
-  <script src="lib.js"></script>
-  <script src="popup.js"></script>
+<script src="lib.js"></script>
+<script src="popup.js"></script>
 </body>
 </html>

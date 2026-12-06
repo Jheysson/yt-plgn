@@ -15,7 +15,7 @@
   const getVideo = () => document.querySelector('video.html5-main-video') || document.querySelector('video');
   const keyHint = () => YTP.modifierLabel(settings.modifier, isMac);
 
-  function toast(msg) {
+  function toast(msg, ms = 1500) {
     const host = document.querySelector('#movie_player') || document.body;
     if (!toastEl) {
       toastEl = document.createElement('div');
@@ -31,7 +31,7 @@
     toastEl.textContent = msg;
     toastEl.style.opacity = '1';
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => { toastEl.style.opacity = '0'; }, 1500);
+    toastTimer = setTimeout(() => { toastEl.style.opacity = '0'; }, ms);
   }
 
   function isTyping(e) {
@@ -59,16 +59,15 @@
     if (action === 'save') {
       const data = await loadVideoData(key);
       data.title = document.title.replace(/ - YouTube$/, '');
-      data.slots[slot] = { t: Math.round(now * 10) / 10, rate: video.playbackRate, label: data.slots[slot]?.label || '' };
+      data.slots[slot] = { t: Math.round(now * 10) / 10, rate: YTP.roundRate(video.playbackRate), label: data.slots[slot]?.label || '' };
       await chrome.storage.local.set({ [key]: data });
-      return toast(YTP.t('toastSaved', slot, YTP.formatTime(now), video.playbackRate));
+      return toast(YTP.t('toastSaved', slot, YTP.formatTime(now), YTP.roundRate(video.playbackRate)));
     }
 
     if (action === 'loopStart') {
       const b = loop?.id === id && loop.b > now ? loop.b : null;
       loop = { id, a: now, b };
-      const hint = b == null ? ` · ${YTP.t('toastLoopEndHint', `${keyHint()}B`)}` : '';
-      return toast(YTP.t('toastLoopStart', YTP.formatTime(now)) + hint);
+      return toast(YTP.t('toastLoopStart', YTP.formatTime(now), `${keyHint()}B`, `${keyHint()}0`), 3200);
     }
 
     if (action === 'loopEnd') {
@@ -76,7 +75,7 @@
       if (now <= loop.a) return toast(YTP.t('toastLoopOrder'));
       loop.b = now;
       video.currentTime = loop.a;
-      return toast(YTP.t('toastLooping', YTP.formatTime(loop.a), YTP.formatTime(loop.b)));
+      return toast(YTP.t('toastLooping', YTP.formatTime(loop.a), YTP.formatTime(loop.b), `${keyHint()}0`), 3200);
     }
 
     if (action === 'clearLoop') {

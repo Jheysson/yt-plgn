@@ -33,6 +33,12 @@ assert.equal(YTP.parseRate('0'), null);
 assert.equal(YTP.parseRate('20'), null);
 assert.equal(YTP.parseRate('x'), null);
 
+// roundRate keeps two decimals, so a YouTube custom speed never reaches the UI as 0.7125
+assert.equal(YTP.roundRate(0.7125), 0.71);
+assert.equal(YTP.roundRate(1), 1);
+assert.equal(YTP.roundRate(0.666666), 0.67);
+assert.equal(YTP.parseRate('0.7125'), 0.71);
+
 // matchHotkey
 const ev = (code, mods = {}) => ({ code, altKey: false, shiftKey: false, ctrlKey: false, metaKey: false, ...mods });
 assert.deepEqual(YTP.matchHotkey(ev('Digit1', { altKey: true }), 'alt'), { action: 'jump', slot: 1 });

@@ -5,8 +5,13 @@ const YTP = {
   MAX_RATE: 16,
 
   videoIdFromUrl(href) {
-    const url = URL.parse(href);
-    if (!url || !/(^|\.)youtube\.com$/.test(url.hostname)) return null;
+    let url;
+    try {
+      url = new URL(href);
+    } catch {
+      return null; // tab.url can be empty for restricted pages
+    }
+    if (!/(^|\.)youtube\.com$/.test(url.hostname)) return null;
     if (url.pathname === '/watch') return url.searchParams.get('v');
     const m = url.pathname.match(/^\/(shorts|live)\/([\w-]{11})/);
     return m ? m[2] : null;
@@ -36,7 +41,12 @@ const YTP = {
 
   parseRate(str) {
     const rate = Number(str);
-    return Number.isFinite(rate) && rate >= YTP.MIN_RATE && rate <= YTP.MAX_RATE ? rate : null;
+    return Number.isFinite(rate) && rate >= YTP.MIN_RATE && rate <= YTP.MAX_RATE ? YTP.roundRate(rate) : null;
+  },
+
+  // YouTube reports custom speeds like 0.7125; two decimals keep the UI readable.
+  roundRate(rate) {
+    return Math.round(rate * 100) / 100;
   },
 
   // Maps a keydown-like event to a practice action, or null to let YouTube handle it.
