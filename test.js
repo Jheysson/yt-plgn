@@ -68,4 +68,12 @@ const used = [...code.matchAll(/YTP\.t\('(\w+)'|data-i18n(?:-\w+)?="(\w+)"|__MSG
 assert.ok(used.length > 10, 'i18n keys found in code');
 for (const k of used) assert.ok(en[k], `missing i18n key: ${k}`);
 
+// Every id the popup script queries must exist in popup.html, or the popup dies at runtime.
+const popupJs = fs.readFileSync(`${__dirname}/popup.js`, 'utf8');
+const popupHtml = fs.readFileSync(`${__dirname}/popup.html`, 'utf8');
+const queriedIds = [...new Set([...popupJs.matchAll(/\$\('#([\w-]+)'\)/g)].map((m) => m[1]))];
+const htmlIds = new Set([...popupHtml.matchAll(/id="([\w-]+)"/g)].map((m) => m[1]));
+assert.ok(queriedIds.length > 10, 'popup ids found');
+for (const id of queriedIds) assert.ok(htmlIds.has(id), `popup.html is missing #${id}`);
+
 console.log('ok');
