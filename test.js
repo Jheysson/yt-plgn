@@ -1,0 +1,50 @@
+// Run with: node test.js
+const assert = require('node:assert/strict');
+const YTP = require('./lib.js');
+
+// videoIdFromUrl
+assert.equal(YTP.videoIdFromUrl('https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=10'), 'dQw4w9WgXcQ');
+assert.equal(YTP.videoIdFromUrl('https://m.youtube.com/shorts/dQw4w9WgXcQ'), 'dQw4w9WgXcQ');
+assert.equal(YTP.videoIdFromUrl('https://www.youtube.com/'), null);
+assert.equal(YTP.videoIdFromUrl('https://evil.com/watch?v=dQw4w9WgXcQ'), null);
+assert.equal(YTP.videoIdFromUrl(undefined), null);
+assert.equal(YTP.videoIdFromUrl('not a url'), null);
+
+// parseTime
+assert.equal(YTP.parseTime('3:44'), 224);
+assert.equal(YTP.parseTime('03:44.5'), 224.5);
+assert.equal(YTP.parseTime('1:02:03'), 3723);
+assert.equal(YTP.parseTime('90'), 90);
+assert.equal(YTP.parseTime(''), null);
+assert.equal(YTP.parseTime('abc'), null);
+assert.equal(YTP.parseTime('1.5:00'), null);
+assert.equal(YTP.parseTime('1:2:3:4'), null);
+
+// formatTime
+assert.equal(YTP.formatTime(224), '03:44');
+assert.equal(YTP.formatTime(224.5), '03:44.5');
+assert.equal(YTP.formatTime(224.1), '03:44.1');
+assert.equal(YTP.formatTime(3723), '1:02:03');
+assert.equal(YTP.parseTime(YTP.formatTime(224.1)), 224.1);
+
+// parseRate
+assert.equal(YTP.parseRate('0.65'), 0.65);
+assert.equal(YTP.parseRate('0'), null);
+assert.equal(YTP.parseRate('20'), null);
+assert.equal(YTP.parseRate('x'), null);
+
+// matchHotkey
+const ev = (code, mods = {}) => ({ code, altKey: false, shiftKey: false, ctrlKey: false, metaKey: false, ...mods });
+assert.deepEqual(YTP.matchHotkey(ev('Digit1', { altKey: true }), 'alt'), { action: 'jump', slot: 1 });
+assert.deepEqual(YTP.matchHotkey(ev('Numpad5', { altKey: true }), 'alt'), { action: 'jump', slot: 5 });
+assert.deepEqual(YTP.matchHotkey(ev('Digit3', { altKey: true, shiftKey: true }), 'alt'), { action: 'save', slot: 3 });
+assert.deepEqual(YTP.matchHotkey(ev('Digit0', { altKey: true }), 'alt'), { action: 'clearLoop' });
+assert.deepEqual(YTP.matchHotkey(ev('KeyA', { altKey: true }), 'alt'), { action: 'loopStart' });
+assert.deepEqual(YTP.matchHotkey(ev('KeyB', { altKey: true }), 'alt'), { action: 'loopEnd' });
+assert.equal(YTP.matchHotkey(ev('Digit1'), 'alt'), null); // YouTube keeps its own 1-9
+assert.equal(YTP.matchHotkey(ev('Digit1', { altKey: true, ctrlKey: true }), 'alt'), null);
+assert.deepEqual(YTP.matchHotkey(ev('Digit1'), 'none'), { action: 'jump', slot: 1 });
+assert.equal(YTP.matchHotkey(ev('Digit1', { altKey: true }), 'none'), null);
+assert.equal(YTP.matchHotkey(ev('KeyK', { altKey: true }), 'alt'), null);
+
+console.log('ok');

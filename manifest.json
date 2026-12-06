@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "YT Practice Checkpoints",
+  "version": "0.1.0",
+  "description": "Jump to saved YouTube checkpoints with hotkeys, each with its own playback speed, plus A-B looping for practicing music.",
+  "minimum_chrome_version": "126",
+  "permissions": ["storage", "activeTab"],
+  "action": { "default_popup": "popup.html", "default_title": "YT Practice Checkpoints" },
+  "content_scripts": [
+    {
+      "matches": ["https://www.youtube.com/*", "https://m.youtube.com/*"],
+      "js": ["lib.js", "content.js"]
+    }
+  ]
+}
