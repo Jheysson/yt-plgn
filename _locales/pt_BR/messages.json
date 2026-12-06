@@ -1,0 +1,49 @@
+{
+  "extName": { "message": "YT Practice Checkpoints" },
+  "extDescription": { "message": "Salva momentos de um vídeo do YouTube e volta a eles com um atalho, cada um na sua velocidade. Repete trechos em loop para praticar música." },
+
+  "saveMoment": { "message": "Salvar este momento" },
+  "checkpointsTitle": { "message": "Checkpoints deste vídeo" },
+  "noVideo": { "message": "Abra um vídeo do YouTube para ver os checkpoints." },
+  "noCheckpoints": { "message": "Ainda não há checkpoints. Pressione o atalho enquanto o vídeo roda, ou digite um tempo abaixo." },
+
+  "namePlaceholder": { "message": "ex. Refrão" },
+  "emptyPlaceholder": { "message": "vazio" },
+  "slotName": { "message": "Nome do slot $1" },
+  "slotTime": { "message": "Tempo do slot $1" },
+  "slotSpeed": { "message": "Velocidade do slot $1" },
+  "clearSlot": { "message": "Limpar o slot $1" },
+  "speedDown": { "message": "Mais lento no slot" },
+  "speedUp": { "message": "Mais rápido no slot" },
+
+  "settingsTitle": { "message": "Configurações" },
+  "close": { "message": "Fechar" },
+  "shortcutsTitle": { "message": "Atalhos" },
+  "helpSave": { "message": "Salva o momento e a velocidade atuais" },
+  "helpJump": { "message": "Volta para esse momento na velocidade salva" },
+  "helpLoop": { "message": "Marca o início do loop e depois o fim" },
+  "helpStop": { "message": "Para o loop" },
+
+  "languageLabel": { "message": "Idioma" },
+  "languageAuto": { "message": "segue o Chrome" },
+  "languageMissing": { "message": "ainda sem tradução" },
+
+  "modifierLabel": { "message": "Tecla do atalho" },
+  "modifierAlt": { "message": "Alt / Option" },
+  "modifierNone": { "message": "Nenhuma: substitui as teclas 0–9 do YouTube" },
+  "preRollLabel": { "message": "Começar antes (segundos)" },
+  "preRollHint": { "message": "Segundos antes de cada checkpoint, para você contar a entrada." },
+
+  "dataTitle": { "message": "Seus dados" },
+  "dataStored": { "message": "$1 vídeos · $2 slots" },
+  "clearThisVideo": { "message": "Limpar os checkpoints deste vídeo" },
+  "confirmClear": { "message": "Clique de novo para confirmar" },
+
+  "toastSaved": { "message": "Salvo no slot $1 · $2 a $3x" },
+  "toastEmpty": { "message": "O slot $1 está vazio · pressione $2 para salvar este momento" },
+  "toastLoopStart": { "message": "Início do loop · $1 · $2 para o fim, $3 para parar" },
+  "toastLoopNeedStart": { "message": "Primeiro marque o início do loop com $1" },
+  "toastLoopOrder": { "message": "O fim do loop precisa ser depois do início" },
+  "toastLooping": { "message": "Loop $1 – $2 · pressione $3 para parar" },
+  "toastLoopOff": { "message": "Loop parado" }
+}

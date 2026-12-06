@@ -1,0 +1,49 @@
+{
+  "extName": { "message": "YT Practice Checkpoints" },
+  "extDescription": { "message": "Guarda momentos de um vídeo do YouTube e volta a eles com um atalho, cada um com a sua velocidade. Repete secções em ciclo para praticar música." },
+
+  "saveMoment": { "message": "Guardar este momento" },
+  "checkpointsTitle": { "message": "Checkpoints deste vídeo" },
+  "noVideo": { "message": "Abre um vídeo do YouTube para ver os seus checkpoints." },
+  "noCheckpoints": { "message": "Ainda não há checkpoints. Prime o atalho enquanto o vídeo está a reproduzir, ou escreve um tempo em baixo." },
+
+  "namePlaceholder": { "message": "ex. Refrão" },
+  "emptyPlaceholder": { "message": "vazio" },
+  "slotName": { "message": "Nome do slot $1" },
+  "slotTime": { "message": "Tempo do slot $1" },
+  "slotSpeed": { "message": "Velocidade do slot $1" },
+  "clearSlot": { "message": "Limpar o slot $1" },
+  "speedDown": { "message": "Mais lento no slot" },
+  "speedUp": { "message": "Mais rápido no slot" },
+
+  "settingsTitle": { "message": "Definições" },
+  "close": { "message": "Fechar" },
+  "shortcutsTitle": { "message": "Atalhos" },
+  "helpSave": { "message": "Guarda o momento e a velocidade atuais" },
+  "helpJump": { "message": "Volta a esse momento com a velocidade guardada" },
+  "helpLoop": { "message": "Marca o início do ciclo e depois o fim" },
+  "helpStop": { "message": "Para o ciclo" },
+
+  "languageLabel": { "message": "Idioma" },
+  "languageAuto": { "message": "segue o Chrome" },
+  "languageMissing": { "message": "ainda sem tradução" },
+
+  "modifierLabel": { "message": "Tecla do atalho" },
+  "modifierAlt": { "message": "Alt / Option" },
+  "modifierNone": { "message": "Nenhuma: substitui as teclas 0–9 do YouTube" },
+  "preRollLabel": { "message": "Começar antes (segundos)" },
+  "preRollHint": { "message": "Segundos antes de cada checkpoint, para contares a entrada." },
+
+  "dataTitle": { "message": "Os teus dados" },
+  "dataStored": { "message": "$1 vídeos · $2 slots" },
+  "clearThisVideo": { "message": "Limpar os checkpoints deste vídeo" },
+  "confirmClear": { "message": "Clica outra vez para confirmar" },
+
+  "toastSaved": { "message": "Guardado no slot $1 · $2 a $3x" },
+  "toastEmpty": { "message": "O slot $1 está vazio · prime $2 para guardares este momento" },
+  "toastLoopStart": { "message": "Início do ciclo · $1 · $2 para o fim, $3 para parar" },
+  "toastLoopNeedStart": { "message": "Primeiro marca o início do ciclo com $1" },
+  "toastLoopOrder": { "message": "O fim do ciclo tem de ser depois do início" },
+  "toastLooping": { "message": "Ciclo $1 – $2 · prime $3 para parar" },
+  "toastLoopOff": { "message": "Ciclo parado" }
+}

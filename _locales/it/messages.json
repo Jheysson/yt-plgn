@@ -1,0 +1,49 @@
+{
+  "extName": { "message": "YT Practice Checkpoints" },
+  "extDescription": { "message": "Salva momenti di un video di YouTube e torna subito lì con una scorciatoia, ognuno alla sua velocità. Ripeti una sezione in loop per studiare musica." },
+
+  "saveMoment": { "message": "Salva questo momento" },
+  "checkpointsTitle": { "message": "Checkpoint di questo video" },
+  "noVideo": { "message": "Apri un video di YouTube per vedere i suoi checkpoint." },
+  "noCheckpoints": { "message": "Ancora nessun checkpoint. Premi la scorciatoia mentre il video va, oppure scrivi un tempo qui sotto." },
+
+  "namePlaceholder": { "message": "es. Ritornello" },
+  "emptyPlaceholder": { "message": "vuoto" },
+  "slotName": { "message": "Nome dello slot $1" },
+  "slotTime": { "message": "Tempo dello slot $1" },
+  "slotSpeed": { "message": "Velocità dello slot $1" },
+  "clearSlot": { "message": "Svuota lo slot $1" },
+  "speedDown": { "message": "Più lento per lo slot" },
+  "speedUp": { "message": "Più veloce per lo slot" },
+
+  "settingsTitle": { "message": "Impostazioni" },
+  "close": { "message": "Chiudi" },
+  "shortcutsTitle": { "message": "Scorciatoie" },
+  "helpSave": { "message": "Salva il momento e la velocità attuali" },
+  "helpJump": { "message": "Torna a quel momento con la velocità salvata" },
+  "helpLoop": { "message": "Segna l'inizio del loop, poi la fine" },
+  "helpStop": { "message": "Ferma il loop" },
+
+  "languageLabel": { "message": "Lingua" },
+  "languageAuto": { "message": "segue Chrome" },
+  "languageMissing": { "message": "non ancora tradotto" },
+
+  "modifierLabel": { "message": "Tasto della scorciatoia" },
+  "modifierAlt": { "message": "Alt / Option" },
+  "modifierNone": { "message": "Nessuno: sostituisce i tasti 0–9 di YouTube" },
+  "preRollLabel": { "message": "Inizia prima (secondi)" },
+  "preRollHint": { "message": "Secondi prima di ogni checkpoint, per contare l'entrata." },
+
+  "dataTitle": { "message": "I tuoi dati" },
+  "dataStored": { "message": "$1 video · $2 slot" },
+  "clearThisVideo": { "message": "Elimina i checkpoint di questo video" },
+  "confirmClear": { "message": "Clicca di nuovo per confermare" },
+
+  "toastSaved": { "message": "Salvato nello slot $1 · $2 a $3x" },
+  "toastEmpty": { "message": "Lo slot $1 è vuoto · premi $2 per salvare questo momento" },
+  "toastLoopStart": { "message": "Inizio del loop · $1 · $2 per la fine, $3 per fermarlo" },
+  "toastLoopNeedStart": { "message": "Prima segna l'inizio del loop con $1" },
+  "toastLoopOrder": { "message": "La fine del loop deve venire dopo l'inizio" },
+  "toastLooping": { "message": "Loop $1 – $2 · premi $3 per fermarlo" },
+  "toastLoopOff": { "message": "Loop fermato" }
+}
