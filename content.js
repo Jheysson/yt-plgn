@@ -49,7 +49,7 @@
 
     if (action === 'jump') {
       const cp = (await loadVideoData(key)).slots[slot];
-      if (!cp) return toast(`Slot ${slot} empty · ${keyHint()}Shift+${slot} saves it`);
+      if (!cp) return toast(YTP.t('toastEmpty', slot, `${keyHint()}Shift+${slot}`));
       video.currentTime = Math.max(0, cp.t - settings.preRoll);
       video.playbackRate = cp.rate;
       video.play();
@@ -61,26 +61,27 @@
       data.title = document.title.replace(/ - YouTube$/, '');
       data.slots[slot] = { t: Math.round(now * 10) / 10, rate: video.playbackRate, label: data.slots[slot]?.label || '' };
       await chrome.storage.local.set({ [key]: data });
-      return toast(`Saved ${slot} → ${YTP.formatTime(now)} @ ${video.playbackRate}x`);
+      return toast(YTP.t('toastSaved', slot, YTP.formatTime(now), video.playbackRate));
     }
 
     if (action === 'loopStart') {
       const b = loop?.id === id && loop.b > now ? loop.b : null;
       loop = { id, a: now, b };
-      return toast(`Loop A → ${YTP.formatTime(now)}${b == null ? ` · ${keyHint()}B sets end` : ''}`);
+      const hint = b == null ? ` · ${YTP.t('toastLoopEndHint', `${keyHint()}B`)}` : '';
+      return toast(YTP.t('toastLoopStart', YTP.formatTime(now)) + hint);
     }
 
     if (action === 'loopEnd') {
-      if (loop?.id !== id) return toast(`Set loop start first with ${keyHint()}A`);
-      if (now <= loop.a) return toast('Loop end must be after start');
+      if (loop?.id !== id) return toast(YTP.t('toastLoopNeedStart', `${keyHint()}A`));
+      if (now <= loop.a) return toast(YTP.t('toastLoopOrder'));
       loop.b = now;
       video.currentTime = loop.a;
-      return toast(`Looping ${YTP.formatTime(loop.a)} – ${YTP.formatTime(loop.b)}`);
+      return toast(YTP.t('toastLooping', YTP.formatTime(loop.a), YTP.formatTime(loop.b)));
     }
 
     if (action === 'clearLoop') {
       loop = null;
-      return toast('Loop off');
+      return toast(YTP.t('toastLoopOff'));
     }
   }
 

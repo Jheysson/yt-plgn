@@ -1,47 +1,74 @@
 <!doctype html>
-<html lang="en">
+<html>
 <head>
   <meta charset="utf-8">
-  <title>YT Practice Checkpoints</title>
+  <title data-i18n="extName"></title>
   <style>
-    body { width: 380px; margin: 0; padding: 12px; font: 13px/1.4 system-ui, sans-serif; color: #111; }
-    h1 { font-size: 15px; margin: 0 0 4px; }
-    h2 { font-size: 13px; margin: 14px 0 6px; }
-    #video { margin: 0 0 8px; color: #555; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    table { width: 100%; border-collapse: collapse; }
-    th { text-align: left; font-weight: 600; color: #555; }
-    td, th { padding: 2px; }
-    input, select { width: 100%; box-sizing: border-box; font: inherit; padding: 2px 4px; }
+    :root { color-scheme: light dark; --muted: #6b6b6b; --line: #e3e3e3; --chip: #f0f0f0; --accent: #c00; }
+    @media (prefers-color-scheme: dark) { :root { --muted: #a0a0a0; --line: #3a3a3a; --chip: #2e2e2e; --accent: #ff4e45; } }
+    body { width: 380px; margin: 0; padding: 14px 16px 16px; font: 13px/1.45 system-ui, sans-serif; }
+    h1 { font-size: 15px; margin: 0; }
+    h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 16px 0 8px; }
+    .muted { color: var(--muted); }
+    .small { font-size: 12px; }
+    #video { margin: 2px 0 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    .help { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+    .help li { display: grid; gap: 2px; }
+    .help li:first-child { padding: 8px 10px; border-radius: 8px; border-left: 3px solid var(--accent); background: var(--chip); }
+    .keys { display: flex; align-items: center; gap: 3px; flex-wrap: wrap; }
+    kbd { font: 600 11px ui-monospace, monospace; background: var(--chip); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 1px 5px; }
+    .help li:first-child kbd { background: Canvas; }
+
+    table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+    th { text-align: left; font-weight: 600; font-size: 12px; color: var(--muted); padding: 0 3px 4px; }
+    td { padding: 2px 3px; }
+    th:nth-child(1) { width: 34px; } th:nth-child(3) { width: 68px; } th:nth-child(4) { width: 62px; } th:nth-child(5) { width: 24px; }
+    .slot { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--chip); font-weight: 600; }
+    tr.filled .slot { background: var(--accent); color: #fff; }
+    tr:not(.filled) input { opacity: .6; }
+    input, select { width: 100%; box-sizing: border-box; font: inherit; padding: 3px 5px; border: 1px solid var(--line); border-radius: 5px; background: Field; color: FieldText; }
     input[aria-invalid="true"] { outline: 2px solid #d33; }
-    button { font: inherit; cursor: pointer; }
-    label { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 4px 0; }
-    label > :last-child { width: 170px; }
-    ul { margin: 0; padding-left: 18px; color: #333; }
-    kbd { font: 12px ui-monospace, monospace; background: #eee; border-radius: 3px; padding: 0 3px; }
+    button.clear { border: 0; background: none; color: var(--muted); cursor: pointer; font-size: 14px; padding: 0; }
+    button.clear:hover { color: var(--accent); }
+
+    details { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 10px; }
+    summary { cursor: pointer; font-weight: 600; }
+    .field { display: grid; gap: 3px; margin-top: 10px; }
   </style>
 </head>
 <body>
-  <h1>YT Practice Checkpoints</h1>
-  <p id="video"></p>
+  <header>
+    <h1 data-i18n="extName"></h1>
+    <p id="video" class="muted"></p>
+  </header>
 
-  <table id="slots" hidden>
-    <thead><tr><th>#</th><th>Label</th><th>Time</th><th>Speed</th><th></th></tr></thead>
-    <tbody></tbody>
-  </table>
+  <h2 data-i18n="howTitle"></h2>
+  <ol id="help" class="help"></ol>
 
-  <h2>Settings</h2>
-  <label>Hotkey modifier
-    <select id="modifier">
-      <option value="alt">Alt / Option</option>
-      <option value="none">None (overrides YouTube 0-9)</option>
-    </select>
-  </label>
-  <label>Pre-roll (seconds before checkpoint)
-    <input id="preRoll" type="number" min="0" max="30" step="0.5">
-  </label>
+  <section id="slotsSection" hidden>
+    <h2 data-i18n="checkpointsTitle"></h2>
+    <p id="emptyHint" class="muted small" data-i18n="noCheckpoints"></p>
+    <table>
+      <thead><tr><th data-i18n="colSlot"></th><th data-i18n="colName"></th><th data-i18n="colTime"></th><th data-i18n="colSpeed"></th><th></th></tr></thead>
+      <tbody id="slots"></tbody>
+    </table>
+    <p class="muted small" data-i18n="tipEdit"></p>
+  </section>
 
-  <h2>Shortcuts</h2>
-  <ul id="help"></ul>
+  <details>
+    <summary data-i18n="settingsTitle"></summary>
+    <label class="field"><span data-i18n="modifierLabel"></span>
+      <select id="modifier">
+        <option value="alt" data-i18n="modifierAlt"></option>
+        <option value="none" data-i18n="modifierNone"></option>
+      </select>
+    </label>
+    <label class="field"><span data-i18n="preRollLabel"></span>
+      <input id="preRoll" type="number" min="0" max="30" step="0.5">
+      <span class="muted small" data-i18n="preRollHint"></span>
+    </label>
+  </details>
 
   <script src="lib.js"></script>
   <script src="popup.js"></script>

@@ -47,4 +47,19 @@ assert.deepEqual(YTP.matchHotkey(ev('Digit1'), 'none'), { action: 'jump', slot: 
 assert.equal(YTP.matchHotkey(ev('Digit1', { altKey: true }), 'none'), null);
 assert.equal(YTP.matchHotkey(ev('KeyK', { altKey: true }), 'alt'), null);
 
+// i18n: every locale has the same keys and substitutions, and every key used in code exists.
+const fs = require('node:fs');
+const load = (lang) => require(`./_locales/${lang}/messages.json`);
+const en = load('en');
+const subs = (m) => (m.match(/\$\d/g) || []).sort().join();
+for (const lang of fs.readdirSync(`${__dirname}/_locales`)) {
+  const msgs = load(lang);
+  assert.deepEqual(Object.keys(msgs).sort(), Object.keys(en).sort(), `${lang} keys differ from en`);
+  for (const k of Object.keys(en)) assert.equal(subs(msgs[k].message), subs(en[k].message), `${lang}.${k} substitutions`);
+}
+const code = ['content.js', 'popup.js', 'popup.html', 'manifest.json'].map((f) => fs.readFileSync(`${__dirname}/${f}`, 'utf8')).join('\n');
+const used = [...code.matchAll(/YTP\.t\('(\w+)'|data-i18n(?:-\w+)?="(\w+)"|__MSG_(\w+)__/g)].map((m) => m[1] || m[2] || m[3]);
+assert.ok(used.length > 10, 'i18n keys found in code');
+for (const k of used) assert.ok(en[k], `missing i18n key: ${k}`);
+
 console.log('ok');

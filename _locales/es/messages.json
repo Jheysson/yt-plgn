@@ -1,0 +1,41 @@
+{
+  "extName": { "message": "YT Practice Checkpoints" },
+  "extDescription": { "message": "Guarda momentos de un video de YouTube y vuelve a ellos con un atajo, cada uno con su propia velocidad. Repite secciones en bucle para practicar música." },
+
+  "howTitle": { "message": "Cómo se usa" },
+  "helpSave": { "message": "Guarda el momento y la velocidad actuales en el slot 1–9. Úsalo mientras el video se reproduce." },
+  "helpJump": { "message": "Vuelve a ese momento con su velocidad guardada." },
+  "helpLoop": { "message": "Marca el inicio del bucle y luego el final. La sección se repite hasta que lo detengas." },
+  "helpStop": { "message": "Detiene el bucle." },
+
+  "checkpointsTitle": { "message": "Checkpoints de este video" },
+  "noVideo": { "message": "Abre un video de YouTube para ver sus checkpoints." },
+  "noCheckpoints": { "message": "Todavía no hay checkpoints. Usa el atajo destacado mientras el video se reproduce, o escribe un tiempo abajo." },
+  "colSlot": { "message": "Slot" },
+  "colName": { "message": "Nombre" },
+  "colTime": { "message": "Tiempo" },
+  "colSpeed": { "message": "Velocidad" },
+  "namePlaceholder": { "message": "ej. Coro" },
+  "emptyPlaceholder": { "message": "vacío" },
+  "slotName": { "message": "Nombre del slot $1" },
+  "slotTime": { "message": "Tiempo del slot $1" },
+  "slotSpeed": { "message": "Velocidad del slot $1" },
+  "clearSlot": { "message": "Borrar slot $1" },
+  "tipEdit": { "message": "También puedes escribir un tiempo (3:44 o 3:44.5) o cambiar la velocidad aquí." },
+
+  "settingsTitle": { "message": "Configuración" },
+  "modifierLabel": { "message": "Tecla de atajo" },
+  "modifierAlt": { "message": "Alt / Option (recomendado)" },
+  "modifierNone": { "message": "Ninguna: reemplaza las teclas 0–9 de YouTube" },
+  "preRollLabel": { "message": "Empezar antes (segundos)" },
+  "preRollHint": { "message": "Arranca un poco antes de cada checkpoint para que puedas contar la entrada." },
+
+  "toastSaved": { "message": "Guardado en slot $1 · $2 a $3x" },
+  "toastEmpty": { "message": "El slot $1 está vacío · presiona $2 para guardar este momento" },
+  "toastLoopStart": { "message": "Inicio del bucle · $1" },
+  "toastLoopEndHint": { "message": "presiona $1 para marcar el final" },
+  "toastLoopNeedStart": { "message": "Primero marca el inicio del bucle con $1" },
+  "toastLoopOrder": { "message": "El final del bucle debe ser después del inicio" },
+  "toastLooping": { "message": "Bucle $1 – $2" },
+  "toastLoopOff": { "message": "Bucle detenido" }
+}

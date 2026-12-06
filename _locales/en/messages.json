@@ -1,0 +1,41 @@
+{
+  "extName": { "message": "YT Practice Checkpoints" },
+  "extDescription": { "message": "Save moments of a YouTube video and jump back to them with a shortcut, each at its own speed. Loop sections to practice music." },
+
+  "howTitle": { "message": "How to use" },
+  "helpSave": { "message": "Save the current moment and speed in slot 1–9. Press it while the video plays." },
+  "helpJump": { "message": "Jump back to that moment at its saved speed." },
+  "helpLoop": { "message": "Mark loop start, then end. The section repeats until you stop it." },
+  "helpStop": { "message": "Stop the loop." },
+
+  "checkpointsTitle": { "message": "Checkpoints for this video" },
+  "noVideo": { "message": "Open a YouTube video to see its checkpoints." },
+  "noCheckpoints": { "message": "No checkpoints yet. Use the highlighted shortcut while the video plays, or type a time below." },
+  "colSlot": { "message": "Slot" },
+  "colName": { "message": "Name" },
+  "colTime": { "message": "Time" },
+  "colSpeed": { "message": "Speed" },
+  "namePlaceholder": { "message": "e.g. Chorus" },
+  "emptyPlaceholder": { "message": "empty" },
+  "slotName": { "message": "Slot $1 name" },
+  "slotTime": { "message": "Slot $1 time" },
+  "slotSpeed": { "message": "Slot $1 speed" },
+  "clearSlot": { "message": "Clear slot $1" },
+  "tipEdit": { "message": "You can also type a time (3:44 or 3:44.5) or change the speed here." },
+
+  "settingsTitle": { "message": "Settings" },
+  "modifierLabel": { "message": "Shortcut key" },
+  "modifierAlt": { "message": "Alt / Option (recommended)" },
+  "modifierNone": { "message": "None: replaces YouTube's 0–9 keys" },
+  "preRollLabel": { "message": "Start early (seconds)" },
+  "preRollHint": { "message": "Starts a bit before each checkpoint so you can count in." },
+
+  "toastSaved": { "message": "Saved in slot $1 · $2 at $3x" },
+  "toastEmpty": { "message": "Slot $1 is empty · press $2 to save this moment" },
+  "toastLoopStart": { "message": "Loop start · $1" },
+  "toastLoopEndHint": { "message": "press $1 to set the end" },
+  "toastLoopNeedStart": { "message": "Set the loop start first with $1" },
+  "toastLoopOrder": { "message": "Loop end must be after the start" },
+  "toastLooping": { "message": "Looping $1 – $2" },
+  "toastLoopOff": { "message": "Loop off" }
+}

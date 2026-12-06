@@ -4,17 +4,18 @@ Chrome extension for learning an instrument with YouTube tutorials. Stop draggin
 
 ## Features
 
-- **9 checkpoints per video**, each with its own time, speed and label. Stored per video in `chrome.storage.local`.
-- **Hotkey jump**: `Alt+1` (`Option+1` on macOS) jumps to checkpoint 1 and switches to its speed.
-- **Save on the fly**: `Alt+Shift+1` saves the current time and speed into slot 1.
+- **Save on the fly**: while the video plays, `Alt+Shift+1` (`Option+Shift+1` on macOS) saves the current moment and speed into slot 1. No typing needed.
+- **Hotkey jump**: `Alt+1` jumps back to checkpoint 1 and switches to its speed.
+- **9 checkpoints per video**, each with its own time, speed and name. Stored per video in `chrome.storage.local`.
 - **A-B loop**: `Alt+A` sets the start, `Alt+B` sets the end and starts looping, `Alt+0` stops it.
 - **Pre-roll**: optionally start a few seconds before the checkpoint so you can count in.
-- **Popup** to edit times (`3:44`, `03:44.5`, `1:02:03`), speeds and labels of the current video.
+- **Popup** with a quick how-to, and an editor for names, times (`3:44`, `03:44.5`, `1:02:03`) and speeds of the current video.
+- **English and Spanish**: follows the browser language automatically (`chrome.i18n`).
 
 | Shortcut | Action |
 | --- | --- |
+| `Alt+Shift+1…9` | Save current moment and speed |
 | `Alt+1…9` | Jump to checkpoint at its speed |
-| `Alt+Shift+1…9` | Save current time and speed |
 | `Alt+A` / `Alt+B` | Set loop start / end |
 | `Alt+0` | Stop loop |
 
@@ -39,7 +40,8 @@ No build step, plain JavaScript (Manifest V3).
 
 - `lib.js`: pure helpers (URL parsing, time format, hotkey mapping), shared by content script and popup.
 - `content.js`: hotkeys, loop and on-player toasts on youtube.com.
-- `popup.html` / `popup.js`: checkpoint editor and settings.
+- `popup.html` / `popup.js`: how-to, checkpoint editor and settings.
+- `_locales/<lang>/messages.json`: UI strings. To add a language, copy `en` and translate; `node test.js` checks that every locale has the same keys.
 
 Run the tests:
 

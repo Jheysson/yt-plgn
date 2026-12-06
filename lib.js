@@ -60,6 +60,11 @@ const YTP = {
     if (modifier !== 'alt') return '';
     return isMac ? 'Option+' : 'Alt+';
   },
+
+  // Localized string from _locales; Chrome picks the browser's UI language.
+  t(key, ...subs) {
+    return chrome.i18n.getMessage(key, subs.map(String));
+  },
 };
 
 if (typeof module !== 'undefined') module.exports = YTP;
