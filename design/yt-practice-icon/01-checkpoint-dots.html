@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>01 · Checkpoint dots · YT Practice Checkpoints icon</title>
+<style>
+  :root { color-scheme: light dark; --bg: #f6f7f9; --panel: #ffffff; --fg: #16181d; --muted: #5b626d; --line: #e0e3e8; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #0f1115; --panel: #181b21; --fg: #f2f4f7; --muted: #9aa3b2; --line: #2c313a; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 28px; background: var(--bg); color: var(--fg); font: 13px/1.5 system-ui, -apple-system, sans-serif; }
+  h1 { font-size: 15px; margin: 0 0 2px; }
+  p.lead { margin: 0 0 20px; color: var(--muted); font-size: 12.5px; }
+  h2 { font-size: 10.5px; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); margin: 22px 0 8px; }
+  .row { display: flex; align-items: flex-end; gap: 22px; flex-wrap: wrap; }
+  .cell { display: grid; justify-items: center; gap: 6px; }
+  .cell span { font: 10px ui-monospace, monospace; color: var(--muted); }
+  .band { display: flex; align-items: center; gap: 22px; padding: 14px 16px; border-radius: 10px; border: 1px solid var(--line); }
+  .band.light { background: #f1f3f4; }
+  .band.dark { background: #202124; border-color: #3c4043; }
+  .toolbar { display: flex; align-items: center; gap: 10px; padding: 6px 10px; border-radius: 8px; background: #f1f3f4; border: 1px solid #dadce0; }
+  .toolbar.dark { background: #35363a; border-color: #4a4d51; }
+  .toolbar .pill { width: 26px; height: 26px; border-radius: 6px; display: grid; place-items: center; }
+  .toolbar .pill:hover { background: #dadce0; }
+  .toolbar.dark .pill:hover { background: #4a4d51; }
+  .note { color: var(--muted); font-size: 11.5px; margin: 6px 0 0; }
+</style>
+</head>
+<body>
+<h1>Direction 01 · Checkpoint dots</h1>
+<p class="lead">Three checkpoints on a track with a play badge over the middle one: "these are the spots you replay". No lettering, so it survives 16 px.</p>
+
+<svg width="0" height="0" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="icon-dots" viewBox="0 0 32 32">
+      <rect x="0" y="0" width="32" height="32" rx="8" fill="#b3121a"/>
+      <rect x="5.5" y="21.2" width="21" height="1.8" rx=".9" fill="#ffffff" opacity=".4"/>
+      <circle cx="9.2" cy="22.1" r="2.3" fill="#ffffff" opacity=".92"/>
+      <circle cx="16" cy="22.1" r="2.3" fill="#ffffff" opacity=".92"/>
+      <circle cx="22.8" cy="22.1" r="2.3" fill="#ffffff" opacity=".92"/>
+      <circle cx="16" cy="12.4" r="5.6" fill="#ffffff"/>
+      <path d="M14.2 9.5l4.5 2.9-4.5 2.9z" fill="#b3121a"/>
+    </symbol>
+  </defs>
+</svg>
+
+<h2>Sizes on light chrome</h2>
+<div class="band light">
+  <div class="cell"><svg width="128" height="128" aria-label="Icon at 128 pixels"><use href="#icon-dots"/></svg><span>128</span></div>
+  <div class="cell"><svg width="48" height="48" aria-label="Icon at 48 pixels"><use href="#icon-dots"/></svg><span>48</span></div>
+  <div class="cell"><svg width="32" height="32" aria-label="Icon at 32 pixels"><use href="#icon-dots"/></svg><span>32</span></div>
+  <div class="cell"><svg width="16" height="16" aria-label="Icon at 16 pixels"><use href="#icon-dots"/></svg><span>16</span></div>
+</div>
+
+<h2>Sizes on dark chrome</h2>
+<div class="band dark">
+  <div class="cell"><svg width="128" height="128" aria-label="Icon at 128 pixels"><use href="#icon-dots"/></svg><span>128</span></div>
+  <div class="cell"><svg width="48" height="48" aria-label="Icon at 48 pixels"><use href="#icon-dots"/></svg><span>48</span></div>
+  <div class="cell"><svg width="32" height="32" aria-label="Icon at 32 pixels"><use href="#icon-dots"/></svg><span>32</span></div>
+  <div class="cell"><svg width="16" height="16" aria-label="Icon at 16 pixels"><use href="#icon-dots"/></svg><span>16</span></div>
+</div>
+
+<h2>In the toolbar, at real size</h2>
+<div class="row">
+  <div class="toolbar"><span class="pill"></span><span class="pill"><svg width="16" height="16" aria-label="Toolbar icon on light chrome"><use href="#icon-dots"/></svg></span><span class="pill"></span></div>
+  <div class="toolbar dark"><span class="pill"></span><span class="pill"><svg width="16" height="16" aria-label="Toolbar icon on dark chrome"><use href="#icon-dots"/></svg></span><span class="pill"></span></div>
+</div>
+<p class="note">The tile carries its own background, so it reads the same on light and dark toolbars.</p>
+</body>
+</html>

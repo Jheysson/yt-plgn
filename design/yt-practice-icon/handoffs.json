@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "chosen": "01-checkpoint-dots.html",
+  "handoffs": {
+    "01-checkpoint-dots.html": {
+      "status": "implemented",
+      "queued": false,
+      "sentAt": "2026-12-06T03:39:34.186Z",
+      "startedAt": "2026-12-06T03:39:43.385Z",
+      "implementedAt": "2026-12-06T03:40:42.184Z",
+      "note": "Exported to icons/icon16-128.png, declared in icons and action.default_icon, verified Chrome serves all four at the right pixel size. The 16 px variant drops the track line, which merged the dots into a bar."
+    }
+  }
+}

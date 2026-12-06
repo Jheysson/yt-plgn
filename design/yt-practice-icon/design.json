@@ -1,0 +1,27 @@
+{
+  "title": "YT Practice Checkpoints icon",
+  "brief": "Toolbar and store icon for a Chrome extension that saves checkpoints on YouTube videos and loops sections to practise music. Must stay legible at 16 px and read on both light and dark Chrome toolbars.",
+  "artboards": [
+    {
+      "file": "01-checkpoint-dots.html",
+      "title": "Checkpoint dots",
+      "tradeoff": "Describes the product precisely (marks on a timeline) and stays readable at 16 px; the track and dot shapes are generic to any media app",
+      "width": 640,
+      "height": 460
+    },
+    {
+      "file": "02-bookmark-play.html",
+      "title": "Bookmark play",
+      "tradeoff": "Simplest silhouette and the fastest to recognise at 16 px; it reads as bookmarking rather than practice speed",
+      "width": 640,
+      "height": 460
+    },
+    {
+      "file": "03-loop-bracket.html",
+      "title": "Loop bracket",
+      "tradeoff": "Most distinctive and shows the A-B loop nobody else has; three colours fight for 16 px and it muddies small",
+      "width": 640,
+      "height": 460
+    }
+  ]
+}
