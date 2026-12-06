@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>01 · Compact table · YT Practice Checkpoints</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #ffffff; --fg: #14161a; --muted: #5b626d; --line: #e4e7ec; --chip: #f3f4f6;
+    --accent: #b3121a; --on-accent: #ffffff; --focus: #1a5fd0; --field: #ffffff;
+    --font: system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #16181c; --fg: #ecedef; --muted: #a5adba; --line: #2c3037; --chip: #22262c;
+            --accent: #ff6a62; --on-accent: #16181c; --focus: #8bb8ff; --field: #1d2025; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 24px; background: var(--chip); color: var(--fg); font: 13px/1.45 var(--font); }
+  .popup { width: 380px; margin: 0 auto; background: var(--bg); border-radius: 12px; box-shadow: 0 1px 2px rgb(0 0 0 / .08), 0 12px 32px rgb(0 0 0 / .12); overflow: hidden; }
+  header { padding: 14px 16px 10px; border-bottom: 1px solid var(--line); }
+  .top { display: flex; align-items: baseline; gap: 8px; }
+  h1 { font-size: 14px; font-weight: 650; margin: 0; letter-spacing: -.01em; }
+  .lang { margin-left: auto; display: flex; gap: 2px; }
+  .lang button { font: inherit; font-size: 11px; padding: 2px 6px; border: 1px solid var(--line); background: none; color: var(--muted); border-radius: 5px; cursor: pointer; }
+  .lang button[aria-pressed="true"] { color: var(--fg); border-color: var(--fg); font-weight: 600; }
+  .video { margin: 3px 0 0; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; }
+
+  /* One teach line, not a banner block: it disappears in importance once learned. */
+  .teach { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding: 10px 16px; background: var(--chip); border-bottom: 1px solid var(--line); font-size: 12px; }
+  .teach strong { font-weight: 600; }
+  kbd { font: 600 10.5px var(--mono); padding: 1.5px 5px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; background: var(--bg); color: var(--fg); }
+
+  section { padding: 12px 16px 14px; }
+  h2 { font-size: 10.5px; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); margin: 0 0 8px; font-weight: 650; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  th { text-align: left; font-size: 11px; font-weight: 600; color: var(--muted); padding: 0 6px 5px 0; border-bottom: 1px solid var(--line); }
+  th.num, td.num { text-align: right; }
+  td { padding: 5px 6px 5px 0; border-bottom: 1px solid var(--line); }
+  tbody tr:last-child td { border-bottom: 0; }
+  .slot { display: inline-flex; align-items: center; justify-content: center; min-width: 19px; height: 19px; padding: 0 4px; border-radius: 5px; background: var(--chip); color: var(--muted); font: 650 11px var(--mono); }
+  tr.filled .slot { background: var(--accent); color: var(--on-accent); }
+  tr.filled .name { font-weight: 550; }
+  td.time, td.speed { font-family: var(--mono); font-size: 12px; white-space: nowrap; }
+  td.speed { color: var(--muted); }
+  tr.filled td.speed { color: var(--fg); }
+  .empty-note { color: var(--muted); font-style: italic; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  /* Edit fields live in the row they edit; no separate form, no modal. */
+  tr.editing td { background: var(--chip); }
+  .fields { display: flex; gap: 4px; align-items: center; }
+  input { font: inherit; font-family: var(--mono); font-size: 12px; width: 100%; min-width: 0; padding: 3px 5px; border: 1px solid var(--line); border-radius: 5px; background: var(--field); color: var(--fg); }
+  input.name-input { font-family: var(--font); }
+  input.speed-input { width: 58px; text-align: right; }
+  input.time-input { width: 62px; text-align: right; }
+  .hint { font-size: 11px; color: var(--muted); margin: 7px 0 0; }
+  button.icon { border: 0; background: none; color: var(--muted); cursor: pointer; font-size: 13px; line-height: 1; padding: 4px 3px; border-radius: 4px; }
+  button.icon:hover { color: var(--accent); background: var(--chip); }
+  button.add { width: 100%; margin-top: 8px; padding: 6px; font: inherit; font-size: 12px; color: var(--fg); background: none; border: 1px dashed var(--line); border-radius: 6px; cursor: pointer; }
+  button.add:hover { background: var(--chip); }
+
+  footer { padding: 10px 16px 14px; border-top: 1px solid var(--line); display: grid; gap: 8px; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .row > span { color: var(--muted); font-size: 12px; }
+  select, .row input.num { font: inherit; font-size: 12px; padding: 3px 5px; border: 1px solid var(--line); border-radius: 5px; background: var(--field); color: var(--fg); }
+  .row input.num { width: 58px; text-align: right; font-family: var(--mono); }
+  :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  details summary { cursor: pointer; font-size: 12px; color: var(--muted); font-weight: 600; list-style: none; display: flex; justify-content: space-between; }
+  details summary::after { content: "+"; }
+  details[open] summary::after { content: "–"; }
+  details[open] summary { margin-bottom: 8px; }
+  @media (prefers-reduced-motion: no-preference) { .popup { transition: box-shadow .15s; } }
+</style>
+</head>
+<body>
+<main class="popup">
+  <header>
+    <div class="top">
+      <h1 data-i18n="title">YT Practice Checkpoints</h1>
+      <div class="lang" role="group" aria-label="Preview language">
+        <button type="button" aria-pressed="true" data-lang="en">EN</button>
+        <button type="button" aria-pressed="false" data-lang="es">ES</button>
+      </div>
+    </div>
+    <p class="video" title="Fingerstyle Guitar Tutorial – Canon in D">Fingerstyle Guitar Tutorial – Canon in D</p>
+  </header>
+
+  <p class="teach">
+    <span data-i18n="teachLead">Press</span>
+    <kbd data-key="save">⌥ Option + Shift + 1–9</kbd>
+    <span data-i18n="teachTail">while the video plays to save this moment and speed.</span>
+  </p>
+
+  <section aria-labelledby="cp-title">
+    <h2 id="cp-title" data-i18n="checkpoints">Checkpoints for this video</h2>
+    <table>
+      <thead>
+        <tr>
+          <th scope="col" data-i18n="colSlot">Slot</th>
+          <th scope="col" data-i18n="colName">Name</th>
+          <th scope="col" class="num" data-i18n="colTime">Time</th>
+          <th scope="col" class="num" data-i18n="colSpeed">Speed</th>
+          <th scope="col"><span class="sr-only">Actions</span></th>
+        </tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <button class="add" type="button" data-i18n="addRow">+ Add checkpoint</button>
+    <p class="hint" data-i18n="hint">Times accept 3:44 or 3:44.5. Speeds use at most two decimals (0.65, 0.75).</p>
+  </section>
+
+  <footer>
+    <details>
+      <summary data-i18n="settings">Settings</summary>
+      <div class="row"><span data-i18n="modifier">Shortcut key</span>
+        <select aria-label="Shortcut key"><option>Alt / Option</option><option>None (replaces YouTube 0–9)</option></select>
+      </div>
+      <div class="row"><span data-i18n="preRoll">Start early</span>
+        <input class="num" type="text" inputmode="decimal" value="0.5" aria-label="Seconds before checkpoint"> 
+      </div>
+    </details>
+  </footer>
+</main>
+
+<script>
+  const SLOTS = [
+    { n: 1, name: 'Intro, slow', time: '00:12', speed: '0.50' },
+    { n: 2, name: 'Part A', time: '01:08.5', speed: '0.65' },
+    { n: 3, name: 'Bridge', time: '02:34.4', speed: '0.71' },
+    { n: 4, name: 'Chorus', time: '03:41', speed: '0.80' },
+    { n: 5, name: 'Outro', time: '04:52', speed: '1.00' },
+  ];
+  const STRINGS = {
+    en: { addRow: '+ Add checkpoint', hint: 'Times accept 3:44 or 3:44.5. Speeds use at most two decimals (0.65, 0.75).', teachLead: 'Press', teachTail: 'while the video plays to save this moment and speed.', edit: 'Edit', saveChanges: 'Save changes', empty: 'Empty slot', modifier: 'Shortcut key', preRoll: 'Start early', settings: 'Settings' },
+    es: { addRow: '+ Agregar checkpoint', hint: 'Los tiempos aceptan 3:44 o 3:44.5. Las velocidades usan como máximo dos decimales (0.65, 0.75).', teachLead: 'Presiona', teachTail: 'mientras el video se reproduce para guardar este momento y la velocidad.', edit: 'Editar', saveChanges: 'Guardar cambios', empty: 'Slot vacío', modifier: 'Tecla de atajo', preRoll: 'Empezar antes', settings: 'Configuración' },
+  };
+
+  const rowsEl = document.getElementById('rows');
+  let editing = null;
+
+  const el = (tag, props = {}, ...kids) => {
+    const node = Object.assign(document.createElement(tag), props);
+    node.append(...kids);
+    return node;
+  };
+  const td = (...kids) => el('td', {}, ...kids);
+
+  function render() {
+    const lang = document.documentElement.lang === 'es' ? STRINGS.es : STRINGS.en;
+    rowsEl.replaceChildren(...SLOTS.map((s) => {
+      const badge = el('span', { className: 'slot', textContent: s.n });
+      if (editing === s.n) {
+        const name = el('input', { className: 'name-input', value: s.name, ariaLabel: `Name for slot ${s.n}` });
+        const time = el('input', { className: 'time-input', value: s.time, ariaLabel: `Time for slot ${s.n}` });
+        const speed = el('input', { className: 'speed-input', value: s.speed, inputMode: 'decimal', ariaLabel: `Speed for slot ${s.n}` });
+        const done = el('button', { type: 'button', className: 'icon', textContent: '✓', ariaLabel: lang.saveChanges });
+        done.dataset.done = String(s.n);
+        return el('tr', { className: 'editing' }, td(badge), td(el('div', { className: 'fields' }, name, time, speed)), td(done));
+      }
+      const edit = el('button', { type: 'button', className: 'icon', textContent: '✎', ariaLabel: `${lang.edit} slot ${s.n}` });
+      edit.dataset.edit = String(s.n);
+      return el('tr', { className: s.name ? 'filled' : '' },
+        td(badge),
+        td(el('span', { className: 'name', textContent: s.name || lang.empty })),
+        td(el('span', { className: 'time num', textContent: s.time || '—' })),
+        td(el('span', { className: 'speed num', textContent: s.speed ? `${s.speed}×` : '—' })),
+        td(edit));
+    }));
+  }
+
+  rowsEl.addEventListener('click', (e) => {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    if (btn.dataset.edit) { editing = Number(btn.dataset.edit); render(); rowsEl.querySelector('input').select(); }
+    if (btn.dataset.done) { editing = null; render(); }
+  });
+
+  document.querySelector('.add').addEventListener('click', () => {
+    SLOTS.push({ n: SLOTS.length + 1, name: '', time: '', speed: '' });
+    editing = SLOTS.length;
+    render();
+    rowsEl.querySelectorAll('input')[0]?.focus();
+  });
+
+  document.querySelector('.lang').addEventListener('click', (e) => {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    document.documentElement.lang = btn.dataset.lang;
+    for (const b of document.querySelectorAll('.lang button')) b.setAttribute('aria-pressed', String(b === btn));
+    const s = STRINGS[btn.dataset.lang];
+    document.querySelector('.add').textContent = s.addRow;
+    document.querySelector('.hint').textContent = s.hint;
+    document.querySelector('[data-i18n="teachLead"]').textContent = s.teachLead;
+    document.querySelector('[data-i18n="teachTail"]').textContent = s.teachTail;
+    render();
+  });
+
+  render();
+</script>
+</body>
+</html>

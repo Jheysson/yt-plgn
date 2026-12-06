@@ -1,0 +1,41 @@
+{
+  "title": "YT Practice Checkpoints popup",
+  "brief": "Extension popup (380 px) where a musician checks and edits the checkpoints of the YouTube video they are practicing: slot, name, time and playback speed, plus the save shortcut, the A-B loop and the settings destination behind the gear button.",
+  "artboards": [
+    {
+      "file": "01-compact-table.html",
+      "title": "Compact table",
+      "tradeoff": "Densest scan of slot, name, time and speed with row-level editing; utilitarian, and the save hint fades once it is learned",
+      "width": 380,
+      "height": 700
+    },
+    {
+      "file": "02-player-cards.html",
+      "title": "Player cards",
+      "tradeoff": "Feels like YouTube and puts saving plus speed stepping one click away; taller rows mean fewer checkpoints visible at once",
+      "width": 380,
+      "height": 700
+    },
+    {
+      "file": "03-timeline-inspector.html",
+      "title": "Timeline and inspector",
+      "tradeoff": "Shows where each checkpoint sits in the song and edits one at a time; needs the video duration and position from the page, and markers crowd in short videos",
+      "width": 380,
+      "height": 700
+    },
+    {
+      "file": "04-settings-sheet.html",
+      "title": "Settings sheet (inside the popup)",
+      "tradeoff": "Keeps the checkpoints behind the panel and needs no extra page; tight space, so shortcuts and data tools get one line each",
+      "width": 380,
+      "height": 700
+    },
+    {
+      "file": "05-settings-page.html",
+      "title": "Settings page (own tab)",
+      "tradeoff": "Room for a shortcuts table, practice defaults, export and import; one more click away and it loses the video context",
+      "width": 880,
+      "height": 900
+    }
+  ]
+}

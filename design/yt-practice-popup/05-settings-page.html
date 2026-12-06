@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>05 · Settings page · YT Practice Checkpoints</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0f1115; --surface: #181b21; --surface-2: #21252d; --fg: #f2f4f7; --muted: #9aa3b2;
+    --line: #2c313a; --live: #ff4e45; --on-live: #1a0503; --ok: #4ad295; --focus: #8fb8ff; --warn: #e3b341;
+    --font: system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 13.5px/1.5 var(--font); }
+  .page { max-width: 880px; margin: 0 auto; padding: 28px 24px 40px; }
+  header.top { display: flex; align-items: baseline; gap: 10px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
+  header.top h1 { font-size: 16px; margin: 0; letter-spacing: -.01em; }
+  header.top .ver { font: 11px var(--mono); color: var(--muted); margin-left: auto; }
+
+  /* A real page has room for a side index: sections stay reachable without scrolling blind. */
+  .layout { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 28px; padding-top: 20px; }
+  nav { position: sticky; top: 24px; align-self: start; display: grid; gap: 2px; }
+  nav a { color: var(--muted); text-decoration: none; font-size: 12.5px; padding: 5px 8px; border-radius: 7px; border-left: 2px solid transparent; }
+  nav a:hover { color: var(--fg); background: var(--surface); }
+  nav a[aria-current="true"] { color: var(--fg); border-left-color: var(--live); background: var(--surface); }
+
+  section { padding-bottom: 26px; }
+  section + section { border-top: 1px solid var(--line); padding-top: 22px; }
+  h2 { font-size: 11px; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); margin: 0 0 4px; font-weight: 650; }
+  .lead { margin: 0 0 12px; font-size: 12.5px; color: var(--muted); }
+
+  .lang-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .lang-card { display: flex; align-items: center; gap: 8px; padding: 9px 10px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); cursor: pointer; font-size: 12.5px; }
+  .lang-card:has(input:checked) { border-color: var(--live); background: color-mix(in srgb, var(--live) 12%, var(--surface)); }
+  .lang-card input { accent-color: var(--live); margin: 0; flex: none; }
+  .lang-card small { display: block; color: var(--muted); font: 10.5px var(--mono); }
+
+  table.keys { width: 100%; border-collapse: collapse; }
+  table.keys th { text-align: left; font-size: 11px; color: var(--muted); font-weight: 600; padding: 0 10px 6px 0; border-bottom: 1px solid var(--line); }
+  table.keys td { padding: 8px 10px 8px 0; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  table.keys td:last-child, table.keys th:last-child { padding-right: 0; }
+  kbd { font: 600 10.5px var(--mono); padding: 2px 5px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; background: var(--surface-2); }
+  .keys-cell { white-space: nowrap; }
+  .what { color: var(--muted); }
+
+  .settings-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .box { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); padding: 12px; display: grid; gap: 8px; align-content: start; }
+  .box h3 { margin: 0; font-size: 12.5px; font-weight: 600; }
+  .box p { margin: 0; font-size: 11.5px; color: var(--muted); }
+  .stepper { display: flex; align-items: center; gap: 6px; }
+  .stepper button { width: 28px; height: 28px; border-radius: 7px; border: 1px solid var(--line); background: var(--surface-2); color: var(--fg); font: 14px var(--font); cursor: pointer; }
+  .stepper input { width: 58px; text-align: center; font: 600 12px var(--mono); padding: 5px; border-radius: 7px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); }
+  .seg { display: flex; gap: 4px; }
+  .seg button { font: 600 11px var(--mono); padding: 4px 8px; border-radius: 7px; border: 1px solid var(--line); background: none; color: var(--muted); cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--surface-2); color: var(--fg); border-color: var(--muted); }
+
+  .bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  button.action { font: inherit; font-size: 12px; padding: 6px 11px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); cursor: pointer; }
+  button.action.primary { background: var(--live); border-color: transparent; color: var(--on-live); font-weight: 650; }
+  button.action.danger { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 45%, var(--line)); background: none; }
+  .usage { font: 11px var(--mono); color: var(--muted); margin-left: auto; }
+  :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  @media (max-width: 720px) {
+    .layout { grid-template-columns: 1fr; }
+    nav { position: static; display: flex; gap: 6px; overflow-x: auto; }
+    .lang-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .settings-grid { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: no-preference) { .lang-card { transition: border-color .12s, background .12s; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="top">
+    <h1>YT Practice Checkpoints</h1>
+    <span class="ver">v0.3.0</span>
+  </header>
+
+  <div class="layout">
+    <nav aria-label="Settings sections">
+      <a href="#language" aria-current="true">Language</a>
+      <a href="#shortcuts">Shortcuts</a>
+      <a href="#practice">Practice</a>
+      <a href="#data">Your data</a>
+    </nav>
+
+    <main>
+      <section id="language">
+        <h2>Language</h2>
+        <p class="lead">Automatic follows Chrome. Pick a language to override it for this extension only.</p>
+        <div class="lang-grid" role="radiogroup" aria-label="Language">
+          <label class="lang-card"><input type="radio" name="lang" checked><span>Automatic<small>English</small></span></label>
+          <label class="lang-card"><input type="radio" name="lang"><span>English<small>en</small></span></label>
+          <label class="lang-card"><input type="radio" name="lang"><span>Español<small>es</small></span></label>
+          <label class="lang-card"><input type="radio" name="lang"><span>Português (Brasil)<small>pt_BR</small></span></label>
+          <label class="lang-card"><input type="radio" name="lang"><span>Português (Portugal)<small>pt_PT</small></span></label>
+          <label class="lang-card"><input type="radio" name="lang"><span>Français<small>fr</small></span></label>
+          <label class="lang-card"><input type="radio" name="lang"><span>Italiano<small>it</small></span></label>
+        </div>
+      </section>
+
+      <section id="shortcuts">
+        <h2>Shortcuts</h2>
+        <p class="lead">On macOS, Option replaces Alt. Modifier can be switched off in Practice.</p>
+        <table class="keys">
+          <thead><tr><th scope="col">Keys</th><th scope="col">Action</th></tr></thead>
+          <tbody>
+            <tr><td class="keys-cell"><kbd>⌥</kbd> <kbd>Shift</kbd> <kbd>1–9</kbd></td><td>Save the current moment and speed</td></tr>
+            <tr><td class="keys-cell"><kbd>⌥</kbd> <kbd>1–9</kbd></td><td>Jump to that checkpoint at its speed</td></tr>
+            <tr><td class="keys-cell"><kbd>⌥</kbd> <kbd>A</kbd> → <kbd>⌥</kbd> <kbd>B</kbd></td><td>Set loop start, then end</td></tr>
+            <tr><td class="keys-cell"><kbd>⌥</kbd> <kbd>0</kbd></td><td>Stop the loop</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="practice">
+        <h2>Practice defaults</h2>
+        <div class="settings-grid">
+          <div class="box">
+            <h3>Start early</h3>
+            <div class="stepper">
+              <button type="button" aria-label="Less">−</button>
+              <input type="text" value="0.5" inputmode="decimal" aria-label="Seconds before each checkpoint">
+              <button type="button" aria-label="More">+</button>
+            </div>
+            <p>Seconds before each checkpoint, so you can count the entrance.</p>
+          </div>
+          <div class="box">
+            <h3>Shortcut key</h3>
+            <div class="seg" role="group" aria-label="Shortcut key">
+              <button type="button" aria-pressed="true">Alt / Option</button>
+              <button type="button" aria-pressed="false">None</button>
+            </div>
+            <p>None uses plain 0–9 and replaces YouTube's own jump keys.</p>
+          </div>
+          <div class="box">
+            <h3>New checkpoint speed</h3>
+            <div class="seg" role="group" aria-label="Speed for new checkpoints">
+              <button type="button" aria-pressed="false">Keep current</button>
+              <button type="button" aria-pressed="true">0.75×</button>
+            </div>
+            <p>Used when the moment is saved with a shortcut.</p>
+          </div>
+          <div class="box">
+            <h3>Speed step</h3>
+            <div class="seg" role="group" aria-label="Speed step">
+              <button type="button" aria-pressed="true">0.05</button>
+              <button type="button" aria-pressed="false">0.10</button>
+            </div>
+            <p>Increment for the − and + buttons, so speeds stay at two decimals.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="data">
+        <h2>Your data</h2>
+        <p class="lead">Checkpoints live only on this device, in the extension's storage.</p>
+        <div class="bar" style="margin-bottom:12px">
+          <button class="action primary" type="button">Export checkpoints</button>
+          <button class="action" type="button">Import…</button>
+          <span class="usage">5 videos · 23 slots · 12.4 KB</span>
+        </div>
+        <div class="bar">
+          <button class="action danger" type="button">Clear this video</button>
+          <button class="action danger" type="button">Clear all checkpoints</button>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<script>
+  // Segmented controls are single-choice groups: selecting one clears its siblings.
+  for (const group of document.querySelectorAll('.seg')) {
+    group.addEventListener('click', (e) => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      for (const b of group.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b === btn));
+    });
+  }
+  for (const link of document.querySelectorAll('nav a')) {
+    link.addEventListener('click', () => {
+      for (const l of document.querySelectorAll('nav a')) l.setAttribute('aria-current', String(l === link));
+    });
+  }
+</script>
+</body>
+</html>
