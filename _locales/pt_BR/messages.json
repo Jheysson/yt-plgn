@@ -101,6 +101,12 @@
   "jumpToSlot": {
     "message": "Ir para o slot $1"
   },
+  "moveSlot": {
+    "message": "Mover o checkpoint do slot $1"
+  },
+  "movedTo": {
+    "message": "Movido para o slot $1. Os slots abaixo foram renumerados."
+  },
   "jumpedTo": {
     "message": "Você foi para o slot $1"
   },

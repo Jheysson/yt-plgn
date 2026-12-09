@@ -11,6 +11,7 @@
       --field: #ffffff;
       --font: system-ui, -apple-system, "Segoe UI", sans-serif;
       --mono: ui-monospace, "SF Mono", Menlo, monospace;
+      --grip: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 14'%3E%3Cg fill='%23000'%3E%3Ccircle cx='3' cy='2.5' r='1.4'/%3E%3Ccircle cx='7' cy='2.5' r='1.4'/%3E%3Ccircle cx='3' cy='7' r='1.4'/%3E%3Ccircle cx='7' cy='7' r='1.4'/%3E%3Ccircle cx='3' cy='11.5' r='1.4'/%3E%3Ccircle cx='7' cy='11.5' r='1.4'/%3E%3C/g%3E%3C/svg%3E");
     }
     @media (prefers-color-scheme: dark) {
       :root { --bg: #0f1115; --surface: #181b21; --surface-2: #21252d; --fg: #f2f4f7; --muted: #9aa3b2;
@@ -46,12 +47,41 @@
               padding: 7px 9px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
     li.card > * { min-width: 0; }
     li.card:focus-within { border-color: var(--muted); }
-    .badge { display: grid; place-items: center; height: 28px; border-radius: 7px; border: 1px solid var(--line);
-             background: var(--surface-2); color: var(--muted); font: 650 12px var(--mono); }
+    /* The handle borrows the badge cell: no extra column, and the whole 30x28 cell is the drag
+       target, so the grab hand appears on a big area instead of an 18px sliver. */
+    .lead { position: relative; width: 30px; height: 28px; }
+    li.filled .lead { cursor: grab; }
+    body.reordering li.filled .lead { cursor: grabbing; }
+    .badge { position: absolute; inset: 0; display: grid; place-items: center; border-radius: 7px;
+             border: 1px solid var(--line); background: var(--surface-2); color: var(--muted);
+             font: 650 12px var(--mono); padding: 0; }
     li.filled .badge { background: var(--live); border-color: transparent; color: var(--on-live); }
     button.badge { cursor: pointer; font-family: var(--mono); }
     button.badge:hover { filter: brightness(1.12); }
     button.badge:active { transform: translateY(1px); }
+    .grip { position: absolute; inset: 0; padding: 0; border: 1px solid var(--line); border-radius: 7px;
+            background: var(--surface-2); color: var(--fg); cursor: grab; touch-action: none; opacity: 0; }
+    /* Six dots drawn from a mask, so the grip follows the theme instead of a font glyph. */
+    .grip::before { content: ''; display: block; width: 10px; height: 14px; margin: 0 auto; background: currentColor;
+                    -webkit-mask: var(--grip) center / 10px 14px no-repeat; mask: var(--grip) center / 10px 14px no-repeat; }
+    .grip:hover { border-color: var(--muted); }
+    li.filled:hover .badge, li.filled:focus-within .badge { opacity: 0; transform: translateX(5px); }
+    li.filled:hover .grip, li.filled:focus-within .grip { opacity: 1; }
+    /* The row leaves the list and follows the pointer, a dashed hole holds its place and the other
+       rows slide with FLIP while the hole moves. While dragging the number comes back, so you
+       always know which key you are moving. */
+    li.card { will-change: transform; }
+    li.card.floating { position: fixed; z-index: 60; margin: 0; pointer-events: none;
+                       box-shadow: 0 8px 20px rgb(0 0 0 / .32);
+                       border-color: color-mix(in srgb, var(--live) 60%, var(--line));
+                       background: var(--surface-2); }
+    li.card.floating .grip { opacity: 0 !important; }
+    li.card.floating .badge { opacity: 1 !important; transform: none !important; }
+    li.hole { list-style: none; margin: 0; padding: 0; border-radius: 10px;
+              border: 1px dashed color-mix(in srgb, var(--live) 45%, var(--line));
+              background: color-mix(in srgb, var(--live) 7%, transparent); }
+    body.reordering { user-select: none; }
+    body.reordering, body.reordering * { cursor: grabbing; }
     .fields { display: grid; gap: 1px; }
     .time-row { display: flex; align-items: center; gap: 6px; min-width: 0; }
     .jump-key { flex: none; font: 600 9.5px var(--mono); padding: 0 4px; border-radius: 3px;
@@ -111,9 +141,20 @@
     .stepper span { font-size: 10.5px; color: var(--muted); }
     .danger { font: inherit; font-size: 11.5px; padding: 5px 9px; border-radius: 7px; border: 1px solid color-mix(in srgb, var(--warn) 45%, var(--line)); background: none; color: var(--warn); cursor: pointer; }
     :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+    /* No hover on touch: the handle stays open and the key stays readable in the jump chip. */
+    @media (hover: none) {
+      li.filled .grip { opacity: 1; }
+      li.filled .badge { opacity: 0; }
+    }
     @media (prefers-reduced-motion: no-preference) {
+      .badge, .grip { transition: opacity 120ms ease-out, transform 120ms ease-out; }
+      li.card { transition: border-color 120ms ease-out, background 120ms ease-out; }
+      li.card.shifting { transition: transform 180ms cubic-bezier(.2, .8, .2, 1); }
       .sheet { animation: rise .16s ease-out; }
       @keyframes rise { from { transform: translateY(8px); opacity: .5 } to { transform: none; opacity: 1 } }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      li.card, li.card.shifting { transition: none !important; }
     }
   </style>
 </head>

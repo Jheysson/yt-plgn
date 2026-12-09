@@ -53,6 +53,52 @@ assert.deepEqual(YTP.matchHotkey(ev('Digit1'), 'none'), { action: 'jump', slot: 
 assert.equal(YTP.matchHotkey(ev('Digit1', { altKey: true }), 'none'), null);
 assert.equal(YTP.matchHotkey(ev('KeyK', { altKey: true }), 'alt'), null);
 
+// occupiedSlots: which keys of a video hold a checkpoint, as numbers in keyboard order.
+assert.deepEqual(YTP.occupiedSlots({ 1: { t: 10 }, 2: { t: 20 }, 3: { t: 30 } }), [1, 2, 3]);
+assert.deepEqual(YTP.occupiedSlots({ 3: { t: 30 }, 1: { t: 10 } }), [1, 3]); // numeric, not string order
+assert.deepEqual(YTP.occupiedSlots({ 10: { t: 1 } }), [10]);
+assert.deepEqual(YTP.occupiedSlots({}), []);
+assert.deepEqual(YTP.occupiedSlots(undefined), []);
+
+// moveSlot puts a checkpoint in a new place among the filled keys and renumbers them 1..N in the
+// new order, so the hotkey follows the row. It never mutates the input.
+const threeSlots = { 1: { t: 10, label: 'a' }, 2: { t: 20, label: 'b' }, 3: { t: 30, label: 'c' } };
+const labels = (slots) => YTP.occupiedSlots(slots).map((n) => slots[n].label);
+const movedDown = YTP.moveSlot(threeSlots, 1, 2);
+assert.deepEqual(labels(movedDown), ['b', 'c', 'a'], 'slot 1 landed last and the rest moved up');
+assert.equal(movedDown[3].t, 10, 'the checkpoint keeps its time on its new key');
+assert.deepEqual(Object.keys(movedDown).sort(), ['1', '2', '3'], 'a move never adds or drops a key');
+assert.equal(threeSlots[1].label, 'a', 'the input object is untouched');
+assert.notEqual(movedDown, threeSlots);
+assert.deepEqual(labels(YTP.moveSlot(threeSlots, 3, 0)), ['c', 'a', 'b']);
+assert.deepEqual(labels(YTP.moveSlot(threeSlots, 2, 0)), ['b', 'a', 'c']);
+assert.deepEqual(labels(YTP.moveSlot(threeSlots, 2, 2)), ['a', 'c', 'b'], 'slot 2 can also move down one place');
+
+// Nothing to move: an empty key is not a source, and the target index has to be reachable.
+assert.equal(YTP.moveSlot(threeSlots, 2, 1), null, 'dropping where it already is changes nothing');
+assert.equal(YTP.moveSlot(threeSlots, 1, 0), null, 'the first key cannot move to the first place');
+assert.equal(YTP.moveSlot(threeSlots, 4, 0), null);
+assert.equal(YTP.moveSlot(threeSlots, 1, 3), null);
+assert.equal(YTP.moveSlot(threeSlots, 1, -1), null);
+assert.equal(YTP.moveSlot(threeSlots, 1, 'x'), null);
+assert.equal(YTP.moveSlot(threeSlots, 1, 1.5), null);
+assert.equal(YTP.moveSlot({}, 1, 0), null);
+assert.equal(YTP.moveSlot(undefined, 1, 0), null);
+
+// A renumbering move leaves no gap in the hotkey sequence, even when one existed before.
+const closed = YTP.moveSlot({ 1: { t: 10 }, 3: { t: 30 } }, 1, 1);
+assert.deepEqual(YTP.occupiedSlots(closed), [1, 2], 'the result is always contiguous 1..N');
+assert.equal(closed[1].t, 30);
+assert.equal(closed[2].t, 10);
+
+// dropIndex: the row lands after every row whose middle the pointer already passed.
+const rows = [{ top: 0, height: 20 }, { top: 30, height: 20 }];
+assert.equal(YTP.dropIndex([], 120), 0);
+assert.equal(YTP.dropIndex(rows, 5), 0);
+assert.equal(YTP.dropIndex(rows, 12), 1);
+assert.equal(YTP.dropIndex(rows, 45), 2);
+assert.equal(YTP.dropIndex(rows, -40), 0);
+
 // i18n: every locale has the same keys and substitutions, and every key used in code exists.
 const fs = require('node:fs');
 const load = (lang) => require(`./_locales/${lang}/messages.json`);

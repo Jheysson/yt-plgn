@@ -49,6 +49,38 @@ const YTP = {
     return Math.round(rate * 100) / 100;
   },
 
+  // Keys of a video that hold a checkpoint, in keyboard order: [1, 3] for { 1: ..., 3: ... }.
+  occupiedSlots(slots) {
+    return Object.keys(slots || {})
+      .map(Number)
+      .filter((n) => Number.isInteger(n) && n > 0)
+      .sort((a, b) => a - b);
+  },
+
+  // Moves a checkpoint to a new place among the filled keys and renumbers them 1..N in the new
+  // order, so the hotkey follows the row and an empty key can never become a destination.
+  // `to` is the target index in the reordered list, 0-based. Returns a new slots object, or null
+  // when the move is impossible or would change nothing.
+  moveSlot(slots, from, to) {
+    const source = Number(from);
+    const target = Number(to);
+    const order = YTP.occupiedSlots(slots);
+    const index = order.indexOf(source);
+    if (index < 0 || !Number.isInteger(target)) return null;
+    if (target < 0 || target >= order.length || target === index) return null;
+    order.splice(index, 1);
+    order.splice(target, 0, source);
+    const next = {};
+    order.forEach((slot, i) => { next[i + 1] = slots[slot]; });
+    return next;
+  },
+
+  // Index where a dragged row belongs: how many of the other rows have their vertical middle
+  // above the pointer, which is the place the floating row's centre has reached.
+  dropIndex(rects, clientY) {
+    return rects.reduce((count, rect) => (clientY > rect.top + rect.height / 2 ? count + 1 : count), 0);
+  },
+
   // Maps a keydown-like event to a practice action, or null to let YouTube handle it.
   matchHotkey(e, modifier) {
     const modOk = modifier === 'alt' ? e.altKey : !e.altKey;

@@ -10,6 +10,7 @@ Chrome extension for learning an instrument with YouTube tutorials. Stop draggin
 - **A-B loop**: `Alt+A` sets the start, `Alt+B` sets the end and starts looping, `Alt+0` stops it.
 - **Pre-roll**: optionally start a few seconds before the checkpoint so you can count in.
 - **Popup** with a quick how-to, and an editor for names, times (`3:44`, `03:44.5`, `1:02:03`) and speeds of the current video.
+- **Move a checkpoint to another key**: hover a row and its number becomes a drag handle; drag it up or down and the other rows slide out of the way (`↑`/`↓` on the focused handle do the same). Dropping renumbers `Alt+1…N` in the new order, so a checkpoint never lands on an empty key, and a click on the handle still jumps.
 - **English and Spanish**: follows the browser language automatically (`chrome.i18n`).
 
 | Shortcut | Action |

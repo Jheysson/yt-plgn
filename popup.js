@@ -75,6 +75,156 @@ function speedControl(n, getRate, setRate) {
   return wrap;
 }
 
+const DRAG_THRESHOLD = 4;
+const REDUCE_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+const rowFor = (slot) => document.querySelector(`#slots li[data-slot="${slot}"]`);
+const filledRows = () => [...document.querySelectorAll('#slots li.filled')];
+
+// The handle borrows the badge cell: on hover or focus the number fades out and the grip fades in
+// in the same 30x28 cell, so the row keeps its width and the whole cell is a drag target. A click
+// without movement keeps the number's old action (jump); dragging moves the row, and the drop
+// renumbers the keys 1..N in the new order, so an empty key can never be a destination.
+function moveGrip(n) {
+  const label = YTP.t('moveSlot', n);
+  const grip = el('button', { type: 'button', className: 'grip', title: label, ariaLabel: label });
+
+  let drag = null;
+  let suppressClick = false;
+
+  // FLIP: remember where every row sat, move the hole, then play the difference back.
+  const moveHole = (clientY) => {
+    const others = filledRows().filter((row) => row !== drag.row);
+    const index = YTP.dropIndex(others.map((row) => row.getBoundingClientRect()), clientY);
+    const anchor = index < others.length ? others[index] : (others.at(-1)?.nextElementSibling ?? null);
+    if (drag.hole.nextElementSibling === anchor) return;
+
+    const list = $('#slots');
+    const before = new Map([...list.children].map((node) => [node, node.getBoundingClientRect().top]));
+    list.insertBefore(drag.hole, anchor);
+    if (REDUCE_MOTION.matches) return;
+    for (const node of list.children) {
+      if (!before.has(node)) continue;
+      const delta = before.get(node) - node.getBoundingClientRect().top;
+      if (!delta) continue;
+      node.classList.remove('shifting');
+      node.style.transform = `translateY(${delta}px)`;
+      node.getBoundingClientRect();
+      node.classList.add('shifting');
+      node.style.transform = '';
+      setTimeout(() => {
+        node.classList.remove('shifting');
+        node.style.transform = '';
+      }, 200);
+    }
+  };
+
+  // The row only leaves the list once the pointer really moved, so a plain click still jumps.
+  const beginDrag = () => {
+    const row = drag.row;
+    const rect = row.getBoundingClientRect();
+    const hole = el('li', { className: 'hole' });
+    hole.style.height = `${rect.height}px`;
+    $('#slots').insertBefore(hole, row);
+    row.classList.add('floating');
+    Object.assign(row.style, {
+      left: `${rect.left}px`, top: `${rect.top}px`, width: `${rect.width}px`, transform: 'scale(1.02)',
+    });
+    document.body.append(row);
+    document.body.classList.add('reordering');
+    drag.hole = hole;
+    drag.originTop = rect.top;
+    drag.started = true;
+  };
+
+  const onMove = (e) => {
+    if (!drag) return;
+    const dy = e.clientY - drag.startY;
+    if (!drag.started) {
+      if (Math.abs(dy) < DRAG_THRESHOLD) return;
+      beginDrag();
+    }
+    drag.row.style.transform = `translateY(${dy}px) scale(1.02)`;
+    const rect = drag.row.getBoundingClientRect();
+    moveHole(rect.top + rect.height / 2);
+    // Nudge the popup at its edges, so a full 9-slot list stays reachable while dragging.
+    if (e.clientY < 56) window.scrollBy(0, -10);
+    else if (e.clientY > window.innerHeight - 56) window.scrollBy(0, 10);
+  };
+
+  const finish = () => {
+    document.removeEventListener('pointermove', onMove);
+    document.removeEventListener('pointerup', finish);
+    document.removeEventListener('pointercancel', finish);
+    const current = drag;
+    drag = null;
+    if (!current?.started) return; // a click, not a drag: the browser still jumps on click
+    suppressClick = true; // the browser still fires a click after the gesture
+
+    // The hole counts the filled rows it passed, which is the index the row lands on.
+    let to = 0;
+    for (const node of $('#slots').children) {
+      if (node === current.hole) break;
+      if (node.classList.contains('filled') && node !== current.row) to += 1;
+    }
+
+    const settle = () => {
+      const next = YTP.moveSlot(data.slots, n, to);
+      const landed = next ? to + 1 : n;
+      current.row.remove();
+      current.hole.remove();
+      document.body.classList.remove('reordering');
+      if (next) {
+        data.slots = next;
+        persist();
+        showStatus(YTP.t('movedTo', landed));
+      }
+      render();
+      rowFor(landed)?.querySelector('.grip')?.focus();
+    };
+
+    const dy = current.hole.getBoundingClientRect().top - current.originTop;
+    if (REDUCE_MOTION.matches || !dy) return settle();
+    current.row.style.transition = 'transform 180ms cubic-bezier(.2, .8, .2, 1)';
+    current.row.style.transform = `translateY(${dy}px) scale(1)`;
+    setTimeout(settle, 190);
+  };
+
+  grip.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0) return;
+    suppressClick = false;
+    drag = { row: grip.closest('li'), startY: e.clientY, started: false, hole: null, originTop: 0 };
+    document.addEventListener('pointermove', onMove);
+    document.addEventListener('pointerup', finish);
+    document.addEventListener('pointercancel', finish);
+  });
+
+  grip.addEventListener('click', (e) => {
+    if (suppressClick) {
+      suppressClick = false;
+      e.preventDefault();
+      return;
+    }
+    jumpToSlot(n);
+  });
+
+  // Keyboard path: the handle is a button, so Enter still jumps and the arrows move the row.
+  grip.addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+    const to = YTP.occupiedSlots(data.slots).indexOf(n) + (e.key === 'ArrowUp' ? -1 : 1);
+    const next = YTP.moveSlot(data.slots, n, to);
+    if (!next) return;
+    e.preventDefault();
+    data.slots = next;
+    persist();
+    showStatus(YTP.t('movedTo', to + 1));
+    render();
+    rowFor(to + 1)?.querySelector('.grip')?.focus();
+  });
+
+  return grip;
+}
+
 function buildRow(n) {
   const slot = data.slots[n];
   const filled = Boolean(slot);
@@ -107,12 +257,13 @@ function buildRow(n) {
   if (filled) badge.addEventListener('click', () => jumpToSlot(n));
   // The jump key has to be visible; an aria-label alone leaves it undiscoverable.
   const jumpKey = el('kbd', { className: 'jump-key', textContent: `${modGlyph(settings.modifier)}+${n}` });
-  const timeKids = filled ? [time, jumpKey] : [time];
+  const lead = el('span', { className: 'lead' }, badge, ...(filled ? [moveGrip(n)] : []));
   const row = el('li', { className: filled ? 'card filled' : 'card' },
-    badge,
-    el('span', { className: 'fields' }, name, el('span', { className: 'time-row' }, ...timeKids)),
+    lead,
+    el('span', { className: 'fields' }, name, el('span', { className: 'time-row' }, time, ...(filled ? [jumpKey] : []))),
     speed,
     clear);
+  row.dataset.slot = String(n);
   if (!filled) clear.hidden = true;
   if (!filled) for (const btn of speed.querySelectorAll('button')) btn.disabled = true;
 
@@ -261,7 +412,6 @@ async function initSettings() {
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && $('#sheet').classList.contains('open')) closeSheet();
   });
-
   let confirming = false;
   let confirmTimer;
   $('#clearVideo').addEventListener('click', async () => {
