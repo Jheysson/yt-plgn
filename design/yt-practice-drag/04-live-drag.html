@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>04 · Live drag · YT Practice Checkpoints</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0f1115; --surface: #181b21; --surface-2: #21252d; --fg: #f2f4f7; --muted: #9aa3b2;
+    --line: #2c313a; --live: #ff4e45; --on-live: #1a0503; --focus: #8fb8ff;
+    --font: system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, monospace;
+    --shadow-lift: 0 8px 20px rgb(0 0 0 / .32);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 20px; background: #07080a; color: var(--fg); font: 13px/1.45 var(--font); display: grid; justify-items: center; gap: 12px; }
+  .note { width: 380px; margin: 0; font-size: 11.5px; color: #9aa3b2; }
+  .note b { color: #f2f4f7; font-weight: 650; }
+  .popup { width: 380px; background: var(--bg); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+  header { display: flex; gap: 10px; padding: 12px 14px; background: var(--surface); border-bottom: 1px solid var(--line); }
+  .thumb { width: 52px; height: 30px; flex: none; border-radius: 5px; display: grid; place-items: center;
+           background: linear-gradient(135deg, color-mix(in srgb, var(--live) 40%, var(--surface-2)), var(--surface-2));
+           color: var(--muted); font: 600 9px var(--mono); letter-spacing: .08em; }
+  .meta h1 { font-size: 13px; margin: 0; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .meta p { margin: 1px 0 0; font-size: 11px; color: var(--muted); white-space: nowrap; }
+  .primary { display: flex; gap: 8px; padding: 12px 14px 4px; }
+  .save { flex: 1; min-width: 0; min-height: 38px; padding: 8px 10px; border: 0; border-radius: 9px; background: var(--live);
+          color: var(--on-live); font: 650 13px var(--font); display: flex; align-items: center; justify-content: center; gap: 7px; cursor: pointer; }
+  .save kbd { font: 600 10px var(--mono); padding: 1px 5px; border-radius: 4px; background: color-mix(in srgb, var(--on-live) 20%, transparent); }
+  .gear { width: 38px; flex: none; border-radius: 9px; border: 1px solid var(--line); background: var(--surface-2); color: var(--fg); font-size: 15px; cursor: pointer; }
+
+  ul.slots { list-style: none; margin: 0; padding: 10px 14px 12px; display: grid; gap: 6px; }
+  li.card { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto auto; align-items: center;
+            gap: 8px; padding: 7px 9px; background: var(--surface); border: 1px solid var(--line);
+            border-radius: 10px; will-change: transform; }
+  li.card > * { min-width: 0; }
+  li.card:focus-within { border-color: #3d4553; }
+
+  /* The handle borrows the badge cell: no extra column, and the whole 30×28 cell is the drag
+     target, so the grab hand appears on a big area instead of an 18px sliver. */
+  .lead { position: relative; width: 30px; height: 28px; flex: none; }
+  li.filled .lead { cursor: grab; }
+  body.reordering li.filled .lead { cursor: grabbing; }
+  .badge { position: absolute; inset: 0; display: grid; place-items: center; border-radius: 7px;
+           border: 1px solid var(--line); background: var(--surface-2); color: var(--muted);
+           font: 650 12px var(--mono); padding: 0; cursor: pointer; }
+  li.filled .badge { background: var(--live); border-color: transparent; color: var(--on-live); }
+  .grip { position: absolute; inset: 0; width: 30px; height: 28px; padding: 0; border: 1px solid var(--line);
+          border-radius: 7px; background: var(--surface-2); color: var(--fg); cursor: grab; touch-action: none;
+          opacity: 0; }
+  .grip::before { content: ''; display: block; width: 10px; height: 14px; margin: 0 auto;
+                  background-image:
+                    radial-gradient(circle at 3px 2.5px, currentColor 1.4px, transparent 1.5px),
+                    radial-gradient(circle at 7px 2.5px, currentColor 1.4px, transparent 1.5px),
+                    radial-gradient(circle at 3px 7px, currentColor 1.4px, transparent 1.5px),
+                    radial-gradient(circle at 7px 7px, currentColor 1.4px, transparent 1.5px),
+                    radial-gradient(circle at 3px 11.5px, currentColor 1.4px, transparent 1.5px),
+                    radial-gradient(circle at 7px 11.5px, currentColor 1.4px, transparent 1.5px);
+                  background-repeat: no-repeat; }
+  li.filled:hover .badge, li.filled:focus-within .badge { opacity: 0; transform: translateX(5px); }
+  li.filled:hover .grip, li.filled:focus-within .grip { opacity: 1; }
+  .grip:hover { border-color: var(--muted); }
+  li.empty .grip { display: none; }
+
+  .fields { display: grid; gap: 1px; }
+  .name { font-size: 12.5px; font-weight: 550; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .time-row { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .time { font: 11px var(--mono); font-variant-numeric: tabular-nums; }
+  .jump-key { flex: none; font: 600 9.5px var(--mono); padding: 0 4px; border-radius: 3px;
+              border: 1px solid var(--line); background: var(--surface-2); color: var(--muted); }
+  li.empty .name, li.empty .time { color: var(--muted); font-weight: 400; }
+  .speed { display: flex; align-items: center; gap: 1px; padding: 1px; border: 1px solid var(--line);
+           border-radius: 8px; background: var(--surface-2); }
+  .speed button { width: 20px; height: 24px; padding: 0; border: 0; border-radius: 6px; background: none;
+                  color: var(--muted); font: 14px var(--font); cursor: pointer; }
+  .speed output { min-width: 44px; text-align: center; font: 600 11.5px var(--mono); font-variant-numeric: tabular-nums; }
+  li.empty .speed { opacity: .5; }
+  .clear { width: 22px; height: 26px; padding: 0; border: 0; border-radius: 6px; background: none;
+           color: var(--muted); font-size: 13px; cursor: pointer; }
+  .clear:hover { color: var(--live); }
+  li.empty .clear { visibility: hidden; }
+
+  /* The row leaves the list and follows the pointer; a hole holds its place and the other rows
+     slide with FLIP while the hole moves. While dragging the number comes back, so you always
+     know which key you are moving. */
+  li.card.floating { position: fixed; z-index: 60; margin: 0; pointer-events: none;
+                     box-shadow: var(--shadow-lift); border-color: color-mix(in srgb, var(--live) 60%, var(--line));
+                     background: #1d212a; }
+  li.card.floating .grip { opacity: 0 !important; }
+  li.card.floating .badge { opacity: 1 !important; transform: none !important; }
+  li.hole { list-style: none; margin: 0; padding: 0; border: 1px dashed color-mix(in srgb, var(--live) 45%, var(--line));
+            border-radius: 10px; background: color-mix(in srgb, var(--live) 7%, transparent); }
+  body.reordering { user-select: none; }
+  body.reordering, body.reordering * { cursor: grabbing; }
+  .hint { padding: 0 14px 12px; margin: 0; font-size: 11px; color: var(--muted); min-height: 32px; }
+  .hint b { color: var(--live); font-weight: 650; }
+  footer { padding: 10px 14px 13px; border-top: 1px solid var(--line); display: flex; align-items: center;
+           justify-content: space-between; gap: 8px; font-size: 11.5px; color: var(--muted); }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); display: inline-block; margin-right: 6px; }
+  footer kbd { font: 600 10px var(--mono); padding: 1px 4px; border-radius: 3px; border: 1px solid var(--line); background: var(--surface-2); }
+  :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+  /* No hover on touch: the handle stays open and the key stays readable in the ⌥+N chip. */
+  @media (hover: none) {
+    li.filled .grip { opacity: 1; }
+    li.filled .badge { opacity: 0; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .badge, .grip { transition: opacity 120ms ease-out, transform 120ms ease-out; }
+    li.card { transition: border-color 120ms ease-out, background 120ms ease-out; }
+    li.card.shifting { transition: transform 180ms cubic-bezier(.2, .8, .2, 1); }
+    li.card.settled { animation: settle 200ms ease-out; }
+    @keyframes settle { from { opacity: .4; } to { opacity: 1; } }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    li.card, li.card.shifting { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+  <p class="note"><b>04 · Live drag.</b> Hover a row and its number fades out while the drag handle fades in, in the same 30×28 cell — the cursor is a grab hand over that whole area and a closed hand while dragging, and a click without moving still jumps to that checkpoint, so the number keeps its old action. The row then leaves the list and follows the pointer, a dashed hole keeps its place, the other rows slide to open it, and dropping renumbers the keys 1…N.</p>
+
+  <main class="popup">
+    <header>
+      <div class="thumb" aria-hidden="true">4K</div>
+      <div class="meta">
+        <h1>Fingerstyle Guitar Tutorial – Canon in D</h1>
+        <p id="count">4 checkpoints · saved on this device</p>
+      </div>
+    </header>
+
+    <div class="primary">
+      <button class="save" type="button"><span aria-hidden="true">●</span><span>Save this moment</span><kbd>⌥⇧1–9</kbd></button>
+      <button class="gear" type="button" aria-label="Settings">⚙</button>
+    </div>
+
+    <ul class="slots" id="slots" aria-label="Checkpoints">
+      <li class="card filled">
+        <span class="lead">
+          <button class="badge" type="button" aria-label="Jump to this checkpoint">1</button>
+          <button class="grip" type="button" aria-label="Move this checkpoint"></button>
+        </span>
+        <span class="fields"><span class="name">Intro, slow</span><span class="time-row"><span class="time">00:12.0</span><span class="jump-key">⌥+1</span></span></span>
+        <span class="speed"><button type="button" aria-label="Slower">−</button><output>0.50×</output><button type="button" aria-label="Faster">+</button></span>
+        <button class="clear" type="button" aria-label="Clear this checkpoint">✕</button>
+      </li>
+      <li class="card filled">
+        <span class="lead">
+          <button class="badge" type="button" aria-label="Jump to this checkpoint">2</button>
+          <button class="grip" type="button" aria-label="Move this checkpoint"></button>
+        </span>
+        <span class="fields"><span class="name">Part A</span><span class="time-row"><span class="time">01:08.5</span><span class="jump-key">⌥+2</span></span></span>
+        <span class="speed"><button type="button" aria-label="Slower">−</button><output>0.65×</output><button type="button" aria-label="Faster">+</button></span>
+        <button class="clear" type="button" aria-label="Clear this checkpoint">✕</button>
+      </li>
+      <li class="card filled">
+        <span class="lead">
+          <button class="badge" type="button" aria-label="Jump to this checkpoint">3</button>
+          <button class="grip" type="button" aria-label="Move this checkpoint"></button>
+        </span>
+        <span class="fields"><span class="name">Bridge</span><span class="time-row"><span class="time">02:34.4</span><span class="jump-key">⌥+3</span></span></span>
+        <span class="speed"><button type="button" aria-label="Slower">−</button><output>0.71×</output><button type="button" aria-label="Faster">+</button></span>
+        <button class="clear" type="button" aria-label="Clear this checkpoint">✕</button>
+      </li>
+      <li class="card filled">
+        <span class="lead">
+          <button class="badge" type="button" aria-label="Jump to this checkpoint">4</button>
+          <button class="grip" type="button" aria-label="Move this checkpoint"></button>
+        </span>
+        <span class="fields"><span class="name">Chorus</span><span class="time-row"><span class="time">03:41.0</span><span class="jump-key">⌥+4</span></span></span>
+        <span class="speed"><button type="button" aria-label="Slower">−</button><output>0.80×</output><button type="button" aria-label="Faster">+</button></span>
+        <button class="clear" type="button" aria-label="Clear this checkpoint">✕</button>
+      </li>
+      <li class="card empty">
+        <span class="lead"><span class="badge" aria-hidden="true">5</span></span>
+        <span class="fields"><span class="name">Empty key</span><span class="time-row"><span class="time">⌥⇧5 saves it</span></span></span>
+        <span class="speed"><button type="button" disabled>−</button><output>1.00×</output><button type="button" disabled>+</button></span>
+        <button class="clear" type="button" tabindex="-1">✕</button>
+      </li>
+      <li class="card empty">
+        <span class="lead"><span class="badge" aria-hidden="true">6</span></span>
+        <span class="fields"><span class="name">Empty key</span><span class="time-row"><span class="time">⌥⇧6 saves it</span></span></span>
+        <span class="speed"><button type="button" disabled>−</button><output>1.00×</output><button type="button" disabled>+</button></span>
+        <button class="clear" type="button" tabindex="-1">✕</button>
+      </li>
+    </ul>
+
+    <p class="hint" id="hint">Hover a row: the number becomes a drag handle. Drag it up or down and the other rows move out of the way; the keys renumber when you drop.</p>
+
+    <footer>
+      <span><span class="dot" aria-hidden="true"></span>Loop off</span>
+      <span><kbd>⌥A</kbd> / <kbd>⌥B</kbd> loop · <kbd>⌥0</kbd> stop</span>
+    </footer>
+  </main>
+
+<script>
+  const list = document.getElementById('slots');
+  const hint = document.getElementById('hint');
+  const count = document.getElementById('count');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const cards = () => [...list.querySelectorAll('li.card')];
+  const filledCards = () => cards().filter((row) => row.classList.contains('filled'));
+
+  let drag = null;
+
+  // FLIP: remember where every row sits, let the DOM collapse, then play the difference back.
+  function reorderHole(hole, clientY) {
+    const anchors = cards();
+    let index = 0;
+    for (const card of anchors) {
+      const rect = card.getBoundingClientRect();
+      if (clientY > rect.top + rect.height / 2) index += 1;
+    }
+    index = Math.min(index, filledCards().length); // a hole never opens below the last filled row
+
+    const anchor = anchors[index] || null;
+    if (hole.nextElementSibling === anchor) return false;
+
+    const before = new Map();
+    for (const card of cards()) before.set(card, card.getBoundingClientRect().top);
+
+    list.insertBefore(hole, anchor);
+
+    if (reduceMotion.matches) return true;
+    for (const card of cards()) {
+      const delta = before.get(card) - card.getBoundingClientRect().top;
+      if (!delta) continue;
+      card.classList.remove('shifting');
+      card.style.transform = `translateY(${delta}px)`;
+      card.getBoundingClientRect();
+      card.classList.add('shifting');
+      card.style.transform = '';
+      window.setTimeout(() => {
+        card.classList.remove('shifting');
+        card.style.transform = '';
+      }, 200);
+    }
+    return true;
+  }
+
+  function renumber() {
+    let key = 1;
+    for (const card of cards()) {
+      const badge = card.querySelector('.badge');
+      const jumpKey = card.querySelector('.jump-key');
+      const filled = card.classList.contains('filled');
+      badge.textContent = String(key);
+      badge.setAttribute('aria-label', filled ? `Jump to checkpoint ${key}` : `Key ${key} is free`);
+      if (jumpKey) jumpKey.textContent = `⌥+${key}`;
+      const grip = card.querySelector('.grip');
+      if (filled && grip) {
+        grip.setAttribute('aria-label', `Move checkpoint ${card.querySelector('.name').textContent} (key ${key})`);
+      }
+      if (filled) {
+        card.classList.remove('settled');
+        void card.offsetWidth;
+        card.classList.add('settled');
+      }
+      key += 1;
+    }
+    count.textContent = `${filledCards().length} checkpoints · saved on this device`;
+  }
+
+  function startDrag(row, startY) {
+    const rect = row.getBoundingClientRect();
+    const hole = document.createElement('li');
+    hole.className = 'hole';
+    hole.style.height = `${rect.height}px`;
+    list.insertBefore(hole, row);
+
+    row.classList.add('floating');
+    Object.assign(row.style, {
+      left: `${rect.left}px`,
+      top: `${rect.top}px`,
+      width: `${rect.width}px`,
+      transform: 'scale(1.02)',
+    });
+    document.body.append(row);
+    document.body.classList.add('reordering');
+
+    drag = { row, hole, startY, originTop: rect.top, moved: false };
+    hint.textContent = 'Move the row where you want it, then release.';
+  }
+
+  function moveDrag(e) {
+    if (!drag) return;
+    const dy = e.clientY - drag.startY;
+    if (Math.abs(dy) > 2) drag.moved = true;
+    drag.row.style.transform = `translateY(${dy}px) scale(1.02)`;
+    const rowRect = drag.row.getBoundingClientRect();
+    reorderHole(drag.hole, rowRect.top + rowRect.height / 2);
+  }
+
+  function endDrag() {
+    if (!drag) return;
+    const { row, hole, originTop, moved } = drag;
+    drag = null;
+    document.body.classList.remove('reordering');
+    list.removeEventListener('pointermove', moveDrag);
+
+    const target = hole.getBoundingClientRect().top;
+    const settle = () => {
+      row.classList.remove('floating');
+      for (const prop of ['left', 'top', 'width', 'transform']) row.style.removeProperty(prop);
+      list.insertBefore(row, hole);
+      hole.remove();
+      renumber();
+      const key = row.querySelector('.badge').textContent;
+      hint.textContent = moved
+        ? `Moved. "${row.querySelector('.name').textContent}" is now key ${key}, and the keys below were renumbered.`
+        : `Jumped to key ${key} (⌥+${key}). The handle also drags: press and move to reorder.`;
+      row.querySelector('.grip')?.focus();
+    };
+
+    if (!moved || reduceMotion.matches) {
+      settle();
+      return;
+    }
+    row.style.transition = 'transform 180ms cubic-bezier(.2, .8, .2, 1)';
+    row.style.transform = `translateY(${target - originTop}px) scale(1)`;
+    window.setTimeout(() => {
+      row.style.transition = '';
+      settle();
+    }, 190);
+  }
+
+  for (const grip of list.querySelectorAll('li.filled .grip')) {
+    grip.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return;
+      e.preventDefault();
+      const row = grip.closest('li');
+      startDrag(row, e.clientY);
+      list.addEventListener('pointermove', moveDrag);
+      window.addEventListener('pointerup', endDrag, { once: true });
+      window.addEventListener('pointercancel', endDrag, { once: true });
+    });
+    // Keyboard path: the handle is a button, so ArrowUp / ArrowDown move the row one place.
+    grip.addEventListener('keydown', (e) => {
+      const row = grip.closest('li');
+      const filledNow = filledCards();
+      const index = filledNow.indexOf(row);
+      if (e.key === 'ArrowUp' && index > 0) {
+        e.preventDefault();
+        list.insertBefore(row, filledNow[index - 1]);
+        renumber();
+      } else if (e.key === 'ArrowDown' && index < filledNow.length - 1) {
+        e.preventDefault();
+        list.insertBefore(row, filledNow[index + 1].nextElementSibling);
+        renumber();
+      }
+    });
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design system · YT Practice Checkpoints</title>
+<style>
+  :root {
+    --light-bg: #ffffff; --light-surface: #f6f7f9; --light-surface-2: #eceef2; --light-fg: #16181d;
+    --light-muted: #5b626d; --light-line: #e0e3e8; --light-live: #b3121a; --light-on-live: #ffffff;
+    --light-ok: #0a6b3d; --light-focus: #1a5fd0; --light-warn: #96650a; --light-field: #ffffff;
+    --dark-bg: #0f1115; --dark-surface: #181b21; --dark-surface-2: #21252d; --dark-fg: #f2f4f7;
+    --dark-muted: #9aa3b2; --dark-line: #2c313a; --dark-live: #ff4e45; --dark-on-live: #1a0503;
+    --dark-ok: #4ad295; --dark-focus: #8fb8ff; --dark-warn: #e3b341; --dark-field: #1d2025;
+    --font: system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, monospace;
+    --shadow-pop: 0 6px 16px rgb(0 0 0 / .18);
+    --shadow-lift: 0 8px 20px rgb(0 0 0 / .32);
+    --page: #07080a; --page-fg: #f2f4f7; --page-muted: #9aa3b2; --page-line: #23272f;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 32px; background: var(--page); color: var(--page-fg); font: 13px/1.5 var(--font); }
+  h1 { font-size: 20px; margin: 0 0 4px; font-weight: 650; }
+  h2 { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--page-muted); margin: 32px 0 12px; font-weight: 650; }
+  p.lede { margin: 0; color: var(--page-muted); max-width: 760px; }
+  .cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+  table { border-collapse: collapse; width: 100%; font-size: 12px; }
+  th, td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--page-line); vertical-align: middle; }
+  th { color: var(--page-muted); font-weight: 600; font-size: 10.5px; text-transform: uppercase; letter-spacing: .07em; }
+  td code, th code { font: 600 11.5px var(--mono); }
+  .swatch { width: 34px; height: 20px; border-radius: 5px; border: 1px solid rgb(255 255 255 / .18); display: block; }
+  .theme { border: 1px solid var(--page-line); border-radius: 12px; overflow: hidden; }
+  .theme > h3 { margin: 0; padding: 8px 12px; font-size: 11px; letter-spacing: .07em; text-transform: uppercase; background: #11141a; color: var(--page-muted); }
+  .theme table { padding: 0 6px; }
+  .scale > div { display: flex; align-items: baseline; gap: 12px; padding: 3px 0; border-bottom: 1px solid var(--page-line); }
+  .scale span:first-child { width: 74px; flex: none; font: 600 11px var(--mono); color: var(--page-muted); }
+  .bars { display: flex; align-items: flex-end; gap: 10px; }
+  .bars > div { text-align: center; font: 600 10.5px var(--mono); color: var(--page-muted); }
+  .bars i { display: block; background: #3a4150; border-radius: 3px; margin-bottom: 4px; }
+  .radii { display: flex; gap: 14px; flex-wrap: wrap; }
+  .radii > div { width: 84px; height: 56px; display: grid; place-items: center; background: #1b2029; border: 1px solid #333a47; font: 600 10.5px var(--mono); color: var(--page-muted); }
+  .shadows { display: flex; gap: 24px; }
+  .shadows > div { width: 180px; height: 64px; border-radius: 10px; background: #181b21; display: grid; place-items: center; font: 600 10.5px var(--mono); color: var(--page-muted); }
+  .board { display: flex; gap: 28px; align-items: flex-start; flex-wrap: wrap; }
+  .popup { width: 380px; flex: none; background: var(--bg); color: var(--fg); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+  .popup.light { --bg: var(--light-bg); --surface: var(--light-surface); --surface-2: var(--light-surface-2); --fg: var(--light-fg); --muted: var(--light-muted); --line: var(--light-line); --live: var(--light-live); --on-live: var(--light-on-live); --focus: var(--light-focus); --field: var(--light-field); color-scheme: light; }
+  .popup.dark { --bg: var(--dark-bg); --surface: var(--dark-surface); --surface-2: var(--dark-surface-2); --fg: var(--dark-fg); --muted: var(--dark-muted); --line: var(--dark-line); --live: var(--dark-live); --on-live: var(--dark-on-live); --focus: var(--dark-focus); --field: var(--dark-field); color-scheme: dark; }
+  .popup header { display: flex; gap: 10px; padding: 12px 14px; background: var(--surface); border-bottom: 1px solid var(--line); }
+  .thumb { width: 52px; height: 30px; flex: none; border-radius: 5px; display: grid; place-items: center; background: linear-gradient(135deg, color-mix(in srgb, var(--live) 40%, var(--surface-2)), var(--surface-2)); color: var(--muted); font: 600 9px var(--mono); letter-spacing: .08em; }
+  .meta h1 { font-size: 13px; margin: 0; font-weight: 650; color: var(--fg); }
+  .meta p { margin: 1px 0 0; font-size: 11px; color: var(--muted); }
+  .primary { display: flex; gap: 8px; padding: 12px 14px 4px; }
+  .save { flex: 1; min-height: 38px; border: 0; border-radius: 9px; background: var(--live); color: var(--on-live); font: 650 13px var(--font); display: flex; align-items: center; justify-content: center; gap: 7px; cursor: pointer; }
+  .save kbd { font: 600 10px var(--mono); padding: 1px 5px; border-radius: 4px; background: color-mix(in srgb, var(--on-live) 20%, transparent); }
+  .gear { width: 38px; flex: none; border-radius: 9px; border: 1px solid var(--line); background: var(--surface-2); color: var(--fg); font-size: 15px; cursor: pointer; }
+  ul.slots { list-style: none; margin: 0; padding: 10px 14px 12px; display: grid; gap: 6px; }
+  li.card { display: grid; grid-template-columns: 18px 30px minmax(0, 1fr) auto auto; align-items: center; gap: 8px; padding: 7px 9px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+  li.card > * { min-width: 0; }
+  .grip { width: 18px; height: 20px; padding: 0; border: 1px solid transparent; border-radius: 6px; background: none; color: var(--muted); cursor: grab; }
+  .grip::before { content: ''; display: block; width: 10px; height: 14px; margin: 0 auto; background: currentColor;
+                  -webkit-mask: var(--dots) center / 10px 14px no-repeat; mask: var(--dots) center / 10px 14px no-repeat; }
+  :root { --dots: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 14'%3E%3Cg fill='%23000'%3E%3Ccircle cx='3' cy='2.5' r='1.4'/%3E%3Ccircle cx='7' cy='2.5' r='1.4'/%3E%3Ccircle cx='3' cy='7' r='1.4'/%3E%3Ccircle cx='7' cy='7' r='1.4'/%3E%3Ccircle cx='3' cy='11.5' r='1.4'/%3E%3Ccircle cx='7' cy='11.5' r='1.4'/%3E%3C/g%3E%3C/svg%3E"); }
+  .badge { display: grid; place-items: center; height: 28px; border-radius: 7px; border: 1px solid var(--line); background: var(--surface-2); color: var(--muted); font: 650 12px var(--mono); padding: 0; }
+  li.filled .badge { background: var(--live); border-color: transparent; color: var(--on-live); cursor: pointer; }
+  li.filled .grip { color: var(--fg); }
+  .fields { display: grid; gap: 1px; }
+  .fields .name { font-size: 12.5px; font-weight: 550; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .time-row { display: flex; align-items: center; gap: 6px; }
+  .fields .time { font: 11px var(--mono); color: var(--fg); font-variant-numeric: tabular-nums; }
+  li.empty .fields .time { color: var(--muted); }
+  .jump-key { flex: none; font: 600 9.5px var(--mono); padding: 0 4px; border-radius: 3px; border: 1px solid var(--line); background: var(--surface-2); color: var(--muted); }
+  .speed { display: flex; align-items: center; gap: 1px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-2); padding: 1px; }
+  .speed button { width: 20px; height: 24px; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--muted); font: 14px var(--font); cursor: pointer; }
+  .speed output { min-width: 44px; text-align: center; font: 600 11.5px var(--mono); font-variant-numeric: tabular-nums; }
+  li.empty .speed { opacity: .5; }
+  .clear { width: 22px; height: 26px; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--muted); font-size: 13px; cursor: pointer; }
+  .clear:hover { color: var(--live); }
+  .clear[hidden] { display: none; }
+  .caption { margin: 8px 0 0; font: 11.5px/1.5 var(--font); color: var(--page-muted); }
+  .menu { position: absolute; display: flex; gap: 4px; padding: 5px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); box-shadow: var(--shadow-pop); }
+  .menu button { width: 24px; height: 24px; padding: 0; border: 1px solid var(--line); border-radius: 6px; background: var(--surface-2); color: var(--fg); font: 650 11px var(--mono); cursor: pointer; }
+  .menu button:hover { border-color: var(--live); color: var(--live); }
+  .lifted { box-shadow: var(--shadow-lift); border-color: color-mix(in srgb, var(--live) 55%, var(--line)); transform: scale(1.012); }
+  .target { border-style: dashed; border-color: color-mix(in srgb, var(--live) 50%, var(--line)); }
+  .over { border-style: solid; border-color: var(--live); background: color-mix(in srgb, var(--live) 12%, var(--surface)); }
+  .anatomy { position: relative; display: grid; gap: 6px; }
+  .tag { position: absolute; font: 600 10px var(--mono); color: var(--page-muted); }
+  @media (prefers-reduced-motion: no-preference) {
+    .grip, .badge, .clear, .speed button { transition: color 120ms ease-out, border-color 120ms ease-out, transform 120ms ease-out; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>YT Practice Checkpoints — design system</h1>
+  <p class="lede">Synced from <code>popup.html</code>. The popup is the only shipping surface: 380px wide, two color schemes, no external assets. Every value below exists in the extension source.</p>
+</header>
+
+<h2>Colors</h2>
+<div class="cols">
+  <section class="theme">
+    <h3>Light · <code>:root</code></h3>
+    <table>
+      <thead><tr><th>Token</th><th>Value</th><th></th><th>Usage</th></tr></thead>
+      <tbody>
+        <tr><td><code>--bg</code></td><td><code>#ffffff</code></td><td><span class="swatch" style="background:#ffffff"></span></td><td>Popup background</td></tr>
+        <tr><td><code>--surface</code></td><td><code>#f6f7f9</code></td><td><span class="swatch" style="background:#f6f7f9"></span></td><td>Header, cards</td></tr>
+        <tr><td><code>--surface-2</code></td><td><code>#eceef2</code></td><td><span class="swatch" style="background:#eceef2"></span></td><td>Badge, stepper</td></tr>
+        <tr><td><code>--fg</code></td><td><code>#16181d</code></td><td><span class="swatch" style="background:#16181d"></span></td><td>Text</td></tr>
+        <tr><td><code>--muted</code></td><td><code>#5b626d</code></td><td><span class="swatch" style="background:#5b626d"></span></td><td>Times, hints</td></tr>
+        <tr><td><code>--line</code></td><td><code>#e0e3e8</code></td><td><span class="swatch" style="background:#e0e3e8"></span></td><td>Borders</td></tr>
+        <tr><td><code>--live</code></td><td><code>#b3121a</code></td><td><span class="swatch" style="background:#b3121a"></span></td><td>Primary, drag</td></tr>
+        <tr><td><code>--on-live</code></td><td><code>#ffffff</code></td><td><span class="swatch" style="background:#ffffff"></span></td><td>On live</td></tr>
+        <tr><td><code>--ok</code></td><td><code>#0a6b3d</code></td><td><span class="swatch" style="background:#0a6b3d"></span></td><td>Loop dot</td></tr>
+        <tr><td><code>--focus</code></td><td><code>#1a5fd0</code></td><td><span class="swatch" style="background:#1a5fd0"></span></td><td>Focus ring</td></tr>
+        <tr><td><code>--warn</code></td><td><code>#96650a</code></td><td><span class="swatch" style="background:#96650a"></span></td><td>Destructive copy</td></tr>
+        <tr><td><code>--field</code></td><td><code>#ffffff</code></td><td><span class="swatch" style="background:#ffffff"></span></td><td>Inputs</td></tr>
+      </tbody>
+    </table>
+  </section>
+  <section class="theme">
+    <h3>Dark · <code>@media (prefers-color-scheme: dark)</code></h3>
+    <table>
+      <thead><tr><th>Token</th><th>Value</th><th></th><th>Usage</th></tr></thead>
+      <tbody>
+        <tr><td><code>--bg</code></td><td><code>#0f1115</code></td><td><span class="swatch" style="background:#0f1115"></span></td><td>Popup background</td></tr>
+        <tr><td><code>--surface</code></td><td><code>#181b21</code></td><td><span class="swatch" style="background:#181b21"></span></td><td>Header, cards</td></tr>
+        <tr><td><code>--surface-2</code></td><td><code>#21252d</code></td><td><span class="swatch" style="background:#21252d"></span></td><td>Badge, stepper</td></tr>
+        <tr><td><code>--fg</code></td><td><code>#f2f4f7</code></td><td><span class="swatch" style="background:#f2f4f7"></span></td><td>Text</td></tr>
+        <tr><td><code>--muted</code></td><td><code>#9aa3b2</code></td><td><span class="swatch" style="background:#9aa3b2"></span></td><td>Times, hints</td></tr>
+        <tr><td><code>--line</code></td><td><code>#2c313a</code></td><td><span class="swatch" style="background:#2c313a"></span></td><td>Borders</td></tr>
+        <tr><td><code>--live</code></td><td><code>#ff4e45</code></td><td><span class="swatch" style="background:#ff4e45"></span></td><td>Primary, drag</td></tr>
+        <tr><td><code>--on-live</code></td><td><code>#1a0503</code></td><td><span class="swatch" style="background:#1a0503"></span></td><td>On live</td></tr>
+        <tr><td><code>--ok</code></td><td><code>#4ad295</code></td><td><span class="swatch" style="background:#4ad295"></span></td><td>Loop dot</td></tr>
+        <tr><td><code>--focus</code></td><td><code>#8fb8ff</code></td><td><span class="swatch" style="background:#8fb8ff"></span></td><td>Focus ring</td></tr>
+        <tr><td><code>--warn</code></td><td><code>#e3b341</code></td><td><span class="swatch" style="background:#e3b341"></span></td><td>Destructive copy</td></tr>
+        <tr><td><code>--field</code></td><td><code>#1d2025</code></td><td><span class="swatch" style="background:#1d2025"></span></td><td>Inputs</td></tr>
+      </tbody>
+    </table>
+  </section>
+</div>
+
+<h2>Type</h2>
+<div class="cols">
+  <div class="scale">
+    <div><span>13 / 650</span><span style="font-size:13px;font-weight:650">Intro, slow — checkpoint title</span></div>
+    <div><span>13 / 400</span><span>Body copy, save bar label, settings rows</span></div>
+    <div><span>12.5 / 550</span><span style="font-size:12.5px;font-weight:550">Part A — checkpoint name in the card</span></div>
+    <div><span>11 / mono</span><span style="font:11px var(--mono)">01:08.5 · 0.65× · slot 4</span></div>
+    <div><span>10.5 caps</span><span style="font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;font-weight:650">Shortcuts</span></div>
+    <div><span>10 / kbd</span><span><kbd style="font:600 10px var(--mono);padding:1px 5px;border:1px solid var(--page-line);border-radius:4px">⌥⇧1–9</kbd></span></div>
+    <div><span>9.5 / mono</span><span style="font:600 9.5px var(--mono)">⌥+3 · jump key chip</span></div>
+  </div>
+  <div>
+    <div class="bars" style="margin-bottom:16px">
+      <div><i style="width:20px;height:4px"></i>4</div><div><i style="width:20px;height:6px"></i>6</div>
+      <div><i style="width:20px;height:8px"></i>8</div><div><i style="width:20px;height:10px"></i>10</div>
+      <div><i style="width:20px;height:12px"></i>12</div><div><i style="width:20px;height:14px"></i>14</div>
+    </div>
+    <div class="radii" style="margin-bottom:16px">
+      <div style="border-radius:3px">3</div><div style="border-radius:6px">6</div><div style="border-radius:8px">8</div>
+      <div style="border-radius:10px">10</div><div style="border-radius:14px">14</div>
+    </div>
+    <div class="shadows">
+      <div style="box-shadow:var(--shadow-pop)">--shadow-pop</div>
+      <div style="box-shadow:var(--shadow-lift)">--shadow-lift</div>
+    </div>
+  </div>
+</div>
+
+<h2>Components — the row at rest, lifted, target and over</h2>
+<div class="board">
+  <div class="popup dark">
+    <header>
+      <div class="thumb" aria-hidden="true">4K</div>
+      <div class="meta"><h1>Fingerstyle Guitar Tutorial – Canon in D</h1><p>3 checkpoints · saved on this device</p></div>
+    </header>
+    <div class="primary">
+      <button class="save" type="button"><span aria-hidden="true">●</span><span>Save this moment</span><kbd>⌥⇧1–9</kbd></button>
+      <button class="gear" type="button" aria-label="Settings">⚙</button>
+    </div>
+    <ul class="slots">
+      <li class="card filled">
+        <button class="grip" type="button" aria-label="Move checkpoint 1"></button>
+        <button class="badge" type="button" aria-label="Jump to slot 1">1</button>
+        <span class="fields"><span class="name">Intro, slow</span><span class="time-row"><span class="time">00:12.0</span><span class="jump-key">⌥+1</span></span></span>
+        <span class="speed"><button type="button" aria-label="Slower for slot 1">−</button><output>0.50×</output><button type="button" aria-label="Faster for slot 1">+</button></span>
+        <button class="clear" type="button" aria-label="Clear slot 1">✕</button>
+      </li>
+      <li class="card filled target">
+        <button class="grip" type="button" aria-label="Move checkpoint 2"></button>
+        <button class="badge" type="button" aria-label="Jump to slot 2">2</button>
+        <span class="fields"><span class="name">Part A</span><span class="time-row"><span class="time">01:08.5</span><span class="jump-key">⌥+2</span></span></span>
+        <span class="speed"><button type="button" aria-label="Slower for slot 2">−</button><output>0.65×</output><button type="button" aria-label="Faster for slot 2">+</button></span>
+        <button class="clear" type="button" aria-label="Clear slot 2">✕</button>
+      </li>
+      <li class="card filled over">
+        <button class="grip" type="button" aria-label="Move checkpoint 3"></button>
+        <button class="badge" type="button" aria-label="Jump to slot 3">3</button>
+        <span class="fields"><span class="name">Bridge</span><span class="time-row"><span class="time">02:34.4</span><span class="jump-key">⌥+3</span></span></span>
+        <span class="speed"><button type="button" aria-label="Slower for slot 3">−</button><output>0.71×</output><button type="button" aria-label="Faster for slot 3">+</button></span>
+        <button class="clear" type="button" aria-label="Clear slot 3">✕</button>
+      </li>
+      <li class="card filled lifted">
+        <button class="grip" type="button" aria-label="Move checkpoint 4"></button>
+        <button class="badge" type="button" aria-label="Jump to slot 4">4</button>
+        <span class="fields"><span class="name">Chorus</span><span class="time-row"><span class="time">03:41.0</span><span class="jump-key">⌥+4</span></span></span>
+        <span class="speed"><button type="button" aria-label="Slower for slot 4">−</button><output>0.80×</output><button type="button" aria-label="Faster for slot 4">+</button></span>
+        <button class="clear" type="button" aria-label="Clear slot 4">✕</button>
+      </li>
+      <li class="card empty">
+        <button class="grip" type="button" aria-label="Slot 5 has no checkpoint" disabled style="opacity:.35"></button>
+        <span class="badge" aria-hidden="true">5</span>
+        <span class="fields"><span class="name" style="font-weight:400;color:var(--muted)">Empty slot</span><span class="time-row"><span class="time">⌥⇧5 saves it</span></span></span>
+        <span class="speed"><button type="button" disabled>−</button><output>1.00×</output><button type="button" disabled>+</button></span>
+        <button class="clear" type="button" hidden>✕</button>
+      </li>
+    </ul>
+  </div>
+  <div>
+    <p class="caption"><strong>Row 1</strong> at rest: grip muted, badge live, stepper right, ✕ last.<br>
+      <strong>Row 2</strong> is a legal drop target: dashed <code>--live</code> at 50%.<br>
+      <strong>Row 3</strong> is the row under the pointer: solid <code>--live</code> plus a 12% tint.<br>
+      <strong>Row 4</strong> is the row being dragged: <code>--shadow-lift</code>, 1.2% scale, no opacity drop, so its value stays readable.<br>
+      <strong>Row 5</strong> is empty: no grip, dimmed stepper, no ✕ — and it can never be a target.</p>
+    <div class="popup dark" style="width:300px;margin-top:16px">
+      <ul class="slots" style="padding:12px">
+        <li class="card filled">
+          <button class="grip" type="button" aria-label="Move checkpoint 2"></button>
+          <button class="badge" type="button" aria-label="Jump to slot 2" aria-expanded="true">2</button>
+          <span class="fields"><span class="name">Part A</span><span class="time-row"><span class="time">01:08.5</span></span></span>
+          <span class="speed"><button type="button">−</button><output>0.65×</output><button type="button">+</button></span>
+          <button class="clear" type="button" aria-label="Clear slot 2">✕</button>
+        </li>
+        <li style="position:relative;height:0" aria-hidden="true">
+          <span class="menu" style="right:14px;bottom:-30px"><button type="button">1</button><button type="button">3</button><button type="button">4</button></span>
+        </li>
+      </ul>
+    </div>
+    <p class="caption">Keyboard and touch path: the grip is a button; activating it opens the destination list with only the keys that hold a checkpoint, under <code>--shadow-pop</code>.</p>
+  </div>
+</div>
+</body>
+</html>

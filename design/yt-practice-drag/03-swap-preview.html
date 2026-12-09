@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>03 · Swap preview · YT Practice Checkpoints</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0f1115; --surface: #181b21; --surface-2: #21252d; --fg: #f2f4f7; --muted: #9aa3b2;
+    --line: #2c313a; --live: #ff4e45; --on-live: #1a0503; --focus: #8fb8ff;
+    --font: system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, monospace;
+    --shadow-lift: 0 8px 20px rgb(0 0 0 / .32);
+    --dots: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 14'%3E%3Cg fill='%23000'%3E%3Ccircle cx='3' cy='2.5' r='1.4'/%3E%3Ccircle cx='7' cy='2.5' r='1.4'/%3E%3Ccircle cx='3' cy='7' r='1.4'/%3E%3Ccircle cx='7' cy='7' r='1.4'/%3E%3Ccircle cx='3' cy='11.5' r='1.4'/%3E%3Ccircle cx='7' cy='11.5' r='1.4'/%3E%3C/g%3E%3C/svg%3E");
+    --rail: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 14'%3E%3Crect x='4' y='1' width='2' height='12' rx='1' fill='%23000'/%3E%3C/svg%3E");
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 20px; background: #07080a; color: var(--fg); font: 13px/1.45 var(--font); display: grid; justify-items: center; gap: 12px; }
+  .note { width: 380px; margin: 0; font-size: 11.5px; color: #9aa3b2; }
+  .note b { color: #f2f4f7; font-weight: 650; }
+  .popup { width: 380px; background: var(--bg); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+  header { display: flex; gap: 10px; padding: 12px 14px; background: var(--surface); border-bottom: 1px solid var(--line); }
+  .thumb { width: 52px; height: 30px; flex: none; border-radius: 5px; display: grid; place-items: center;
+           background: linear-gradient(135deg, color-mix(in srgb, var(--live) 40%, var(--surface-2)), var(--surface-2));
+           color: var(--muted); font: 600 9px var(--mono); letter-spacing: .08em; }
+  .meta h1 { font-size: 13px; margin: 0; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .meta p { margin: 1px 0 0; font-size: 11px; color: var(--muted); white-space: nowrap; }
+  .primary { display: flex; gap: 8px; padding: 12px 14px 4px; }
+  .save { flex: 1; min-width: 0; min-height: 38px; padding: 8px 10px; border: 0; border-radius: 9px; background: var(--live);
+          color: var(--on-live); font: 650 13px var(--font); display: flex; align-items: center; justify-content: center; gap: 7px; cursor: pointer; }
+  .save kbd { font: 600 10px var(--mono); padding: 1px 5px; border-radius: 4px; background: color-mix(in srgb, var(--on-live) 20%, transparent); }
+  .gear { width: 38px; flex: none; border-radius: 9px; border: 1px solid var(--line); background: var(--surface-2); color: var(--fg); font-size: 15px; cursor: pointer; }
+
+  ul.slots { list-style: none; margin: 0; padding: 10px 14px 12px; display: grid; gap: 6px; }
+  li.card { display: grid; grid-template-columns: 18px 30px minmax(0, 1fr) auto auto; align-items: center;
+            gap: 8px; padding: 7px 9px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+  li.card > * { min-width: 0; }
+  li.card:focus-within { border-color: #3d4553; }
+  .grip { width: 18px; height: 26px; padding: 0; border: 0; border-radius: 6px; background: none;
+          color: color-mix(in srgb, var(--muted) 70%, var(--surface)); cursor: grab; touch-action: none; }
+  .grip::before { content: ''; display: block; width: 10px; height: 14px; margin: 0 auto; background: currentColor;
+                  -webkit-mask: var(--dots) center / 10px 14px no-repeat; mask: var(--dots) center / 10px 14px no-repeat; }
+  li.card:hover .grip, li.card:focus-within .grip { color: var(--fg); }
+  .grip:hover { background: var(--surface-2); }
+  li.empty .grip { visibility: hidden; }
+  .badge { display: grid; place-items: center; height: 28px; border-radius: 7px; border: 1px solid var(--line);
+           background: var(--surface-2); color: var(--muted); font: 650 12px var(--mono); }
+  li.filled .badge { background: var(--live); border-color: transparent; color: var(--on-live); cursor: pointer; }
+  .fields { display: grid; gap: 1px; }
+  .name { font-size: 12.5px; font-weight: 550; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .time-row { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .time { font: 11px var(--mono); font-variant-numeric: tabular-nums; }
+  .jump-key { flex: none; font: 600 9.5px var(--mono); padding: 0 4px; border-radius: 3px;
+              border: 1px solid var(--line); background: var(--surface-2); color: var(--muted); }
+  li.empty .name, li.empty .time { color: var(--muted); font-weight: 400; }
+  .speed { display: flex; align-items: center; gap: 1px; padding: 1px; border: 1px solid var(--line);
+           border-radius: 8px; background: var(--surface-2); }
+  .speed button { width: 20px; height: 24px; padding: 0; border: 0; border-radius: 6px; background: none;
+                  color: var(--muted); font: 14px var(--font); cursor: pointer; }
+  .speed output { min-width: 44px; text-align: center; font: 600 11.5px var(--mono); font-variant-numeric: tabular-nums; }
+  li.empty .speed { opacity: .5; }
+  .clear { width: 22px; height: 26px; padding: 0; border: 0; border-radius: 6px; background: none;
+           color: var(--muted); font-size: 13px; cursor: pointer; }
+  .clear:hover { color: var(--live); }
+  li.empty .clear { visibility: hidden; }
+
+  /* Preview: the target row shows what will land on it before the drop, so the swap is never a guess. */
+  .preview { display: none; align-items: center; gap: 5px; margin-top: 2px; font: 600 10.5px var(--mono);
+             color: var(--live); }
+  .preview span:first-child { letter-spacing: .02em; }
+  li.over .preview { display: flex; }
+  li.over .name, li.over .time { opacity: .45; }
+  li.over .badge { box-shadow: 0 0 0 3px color-mix(in srgb, var(--live) 25%, transparent); }
+  li.lifted { box-shadow: var(--shadow-lift); border-color: color-mix(in srgb, var(--live) 55%, var(--line));
+              transform: scale(1.012); z-index: 2; }
+  li.lifted .grip { color: var(--live); cursor: grabbing; }
+  li.lifted .grip::before { -webkit-mask-image: var(--rail); mask-image: var(--rail); }
+  li.target { border-style: dashed; border-color: color-mix(in srgb, var(--live) 50%, var(--line)); }
+  .hint { padding: 0 14px 12px; margin: 0; font-size: 11px; color: var(--muted); min-height: 16px; }
+  .hint b { color: var(--live); font-weight: 650; }
+  footer { padding: 10px 14px 13px; border-top: 1px solid var(--line); display: flex; align-items: center;
+           justify-content: space-between; gap: 8px; font-size: 11.5px; color: var(--muted); }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); display: inline-block; margin-right: 6px; }
+  footer kbd { font: 600 10px var(--mono); padding: 1px 4px; border-radius: 3px; border: 1px solid var(--line); background: var(--surface-2); }
+  :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  @media (prefers-reduced-motion: no-preference) {
+    li.card { transition: border-color 120ms ease-out, background 120ms ease-out; }
+    li.lifted { transition: box-shadow 120ms ease-out, transform 120ms ease-out; }
+    li.over .name, li.over .time { transition: opacity 120ms ease-out; }
+    .preview { animation: drop 140ms ease-out; }
+    @keyframes drop { from { opacity: 0; transform: translateY(-3px); } to { opacity: 1; transform: none; } }
+    .settle { animation: settle 180ms ease-out; }
+    @keyframes settle { from { opacity: .35; transform: translateY(2px); } to { opacity: 1; transform: none; } }
+  }
+  @media (prefers-reduced-motion: reduce) { li.lifted { transform: none; } }
+</style>
+</head>
+<body>
+  <p class="note"><b>03 · Swap preview.</b> Same left gutter as 01, plus the row you are over shows the checkpoint that will land on it — number, time and name — before you let go. The preview is what makes a swap trustworthy when both keys are memorized.</p>
+
+  <main class="popup">
+    <header>
+      <div class="thumb" aria-hidden="true">4K</div>
+      <div class="meta">
+        <h1>Fingerstyle Guitar Tutorial – Canon in D</h1>
+        <p>4 checkpoints · saved on this device</p>
+      </div>
+    </header>
+
+    <div class="primary">
+      <button class="save" type="button"><span aria-hidden="true">●</span><span>Save this moment</span><kbd>⌥⇧1–9</kbd></button>
+      <button class="gear" type="button" aria-label="Settings">⚙</button>
+    </div>
+
+    <ul class="slots" aria-label="Checkpoints">
+      <li class="card filled" data-slot="1" data-name="Intro, slow" data-time="00:12.0">
+        <button class="grip" type="button" aria-label="Move checkpoint 1 to another key"></button>
+        <button class="badge" type="button" aria-label="Jump to checkpoint 1">1</button>
+        <span class="fields">
+          <span class="name">Intro, slow</span>
+          <span class="time-row"><span class="time">00:12.0</span><span class="jump-key">⌥+1</span></span>
+          <span class="preview" aria-live="polite"><span>→</span><span class="incoming"></span></span>
+        </span>
+        <span class="speed"><button type="button" aria-label="Slower for checkpoint 1">−</button><output>0.50×</output><button type="button" aria-label="Faster for checkpoint 1">+</button></span>
+        <button class="clear" type="button" aria-label="Clear checkpoint 1">✕</button>
+      </li>
+      <li class="card filled" data-slot="2" data-name="Part A" data-time="01:08.5">
+        <button class="grip" type="button" aria-label="Move checkpoint 2 to another key"></button>
+        <button class="badge" type="button" aria-label="Jump to checkpoint 2">2</button>
+        <span class="fields">
+          <span class="name">Part A</span>
+          <span class="time-row"><span class="time">01:08.5</span><span class="jump-key">⌥+2</span></span>
+          <span class="preview" aria-live="polite"><span>→</span><span class="incoming"></span></span>
+        </span>
+        <span class="speed"><button type="button" aria-label="Slower for checkpoint 2">−</button><output>0.65×</output><button type="button" aria-label="Faster for checkpoint 2">+</button></span>
+        <button class="clear" type="button" aria-label="Clear checkpoint 2">✕</button>
+      </li>
+      <li class="card filled" data-slot="3" data-name="Bridge" data-time="02:34.4">
+        <button class="grip" type="button" aria-label="Move checkpoint 3 to another key"></button>
+        <button class="badge" type="button" aria-label="Jump to checkpoint 3">3</button>
+        <span class="fields">
+          <span class="name">Bridge</span>
+          <span class="time-row"><span class="time">02:34.4</span><span class="jump-key">⌥+3</span></span>
+          <span class="preview" aria-live="polite"><span>→</span><span class="incoming"></span></span>
+        </span>
+        <span class="speed"><button type="button" aria-label="Slower for checkpoint 3">−</button><output>0.71×</output><button type="button" aria-label="Faster for checkpoint 3">+</button></span>
+        <button class="clear" type="button" aria-label="Clear checkpoint 3">✕</button>
+      </li>
+      <li class="card filled" data-slot="4" data-name="Chorus" data-time="03:41.0">
+        <button class="grip" type="button" aria-label="Move checkpoint 4 to another key"></button>
+        <button class="badge" type="button" aria-label="Jump to checkpoint 4">4</button>
+        <span class="fields">
+          <span class="name">Chorus</span>
+          <span class="time-row"><span class="time">03:41.0</span><span class="jump-key">⌥+4</span></span>
+          <span class="preview" aria-live="polite"><span>→</span><span class="incoming"></span></span>
+        </span>
+        <span class="speed"><button type="button" aria-label="Slower for checkpoint 4">−</button><output>0.80×</output><button type="button" aria-label="Faster for checkpoint 4">+</button></span>
+        <button class="clear" type="button" aria-label="Clear checkpoint 4">✕</button>
+      </li>
+      <li class="card empty" data-slot="5">
+        <button class="grip" type="button" aria-label="Slot 5 is empty" tabindex="-1"></button>
+        <span class="badge" aria-hidden="true">5</span>
+        <span class="fields"><span class="name">Empty slot</span><span class="time-row"><span class="time">⌥⇧5 saves it</span></span></span>
+        <span class="speed"><button type="button" disabled>−</button><output>1.00×</output><button type="button" disabled>+</button></span>
+        <button class="clear" type="button" tabindex="-1">✕</button>
+      </li>
+    </ul>
+
+    <p class="hint" id="hint">Drag a grip onto another filled row. The row you are over previews the checkpoint that will land on it.</p>
+
+    <footer>
+      <span><span class="dot" aria-hidden="true"></span>Loop off</span>
+      <span><kbd>⌥A</kbd> / <kbd>⌥B</kbd> loop · <kbd>⌥0</kbd> stop</span>
+    </footer>
+  </main>
+
+<script>
+  const list = document.querySelector('.slots');
+  const hint = document.getElementById('hint');
+  const rank = ['…', '1', '2', '3', '4', '5'];
+  const rows = () => [...list.querySelectorAll('li.card')];
+  const filled = () => rows().filter((row) => row.classList.contains('filled'));
+  let source = null;
+  let over = null;
+
+  const slotUnder = (y) => filled().find((row) => {
+    const r = row.getBoundingClientRect();
+    return row !== source && y >= r.top && y <= r.bottom;
+  }) || null;
+
+  const clearMarks = () => {
+    for (const row of rows()) {
+      row.classList.remove('lifted', 'target', 'over');
+      const incoming = row.querySelector('.incoming');
+      if (incoming) incoming.textContent = '';
+    }
+    document.body.style.userSelect = '';
+    hint.textContent = 'Drag a grip onto another filled row. The row you are over previews the checkpoint that will land on it.';
+    source = null;
+    over = null;
+  };
+
+  const swapRows = (a, b) => {
+    if (!a || !b) return;
+    for (const sel of ['.badge', '.name', '.time', '.jump-key', 'output']) {
+      const x = a.querySelector(sel);
+      const y = b.querySelector(sel);
+      if (!x || !y) continue;
+      const tmp = x.textContent;
+      x.textContent = y.textContent;
+      y.textContent = tmp;
+    }
+    const name = a.dataset.name;
+    const time = a.dataset.time;
+    a.dataset.name = b.dataset.name;
+    a.dataset.time = b.dataset.time;
+    b.dataset.name = name;
+    b.dataset.time = time;
+    for (const row of [a, b]) {
+      row.classList.remove('settle');
+      void row.offsetWidth;
+      row.classList.add('settle');
+    }
+  };
+
+  const onMove = (e) => {
+    if (!source) return;
+    const hit = slotUnder(e.clientY);
+    if (hit === over) return;
+    if (over) {
+      over.classList.remove('over');
+      const incoming = over.querySelector('.incoming');
+      if (incoming) incoming.textContent = '';
+    }
+    over = hit;
+    if (!over) {
+      hint.textContent = `Moving checkpoint ${source.dataset.slot}: release on a filled row.`;
+      return;
+    }
+    over.classList.add('over');
+    const incoming = over.querySelector('.incoming');
+    if (incoming) incoming.textContent = `${source.dataset.time} ${source.dataset.name} on key ${over.dataset.slot}`;
+    hint.textContent = `Release to swap checkpoint ${source.dataset.slot} with key `;
+    const key = document.createElement('b');
+    key.textContent = over.dataset.slot;
+    hint.append(key, '.');
+  };
+
+  const onUp = () => {
+    document.removeEventListener('pointermove', onMove);
+    document.removeEventListener('pointerup', onUp);
+    if (!source) return;
+    const target = over;
+    const from = source;
+    clearMarks();
+    if (!target) return;
+    swapRows(from, target);
+    hint.textContent = `Checkpoints ${from.dataset.slot} and ${target.dataset.slot} swapped.`;
+  };
+
+  for (const grip of list.querySelectorAll('li.filled .grip')) {
+    grip.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return;
+      source = grip.closest('li');
+      source.classList.add('lifted');
+      document.body.style.userSelect = 'none';
+      for (const row of filled()) if (row !== source) row.classList.add('target');
+      hint.textContent = `Moving checkpoint ${source.dataset.slot}: release on a filled row.`;
+      document.addEventListener('pointermove', onMove);
+      document.addEventListener('pointerup', onUp);
+    });
+    grip.addEventListener('click', () => {
+      hint.textContent = `Keyboard path for checkpoint ${grip.closest('li').dataset.slot}: a list of the filled keys opens here.`;
+    });
+  }
+</script>
+</body>
+</html>

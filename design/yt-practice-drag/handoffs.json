@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "chosen": "04-live-drag.html",
+  "handoffs": {
+    "04-live-drag.html": {
+      "status": "implemented",
+      "queued": false,
+      "sentAt": "2026-12-09T23:40:59.842Z",
+      "startedAt": null,
+      "implementedAt": "2026-12-09T23:41:03.482Z",
+      "note": "Implemented in popup.html/popup.js: the grip borrows the 30x28 badge cell on hover/focus-within (badge fades out with a 5px shift), the row floats and follows the pointer with a dashed hole plus FLIP slide in the list, the drop settles into the hole and renumbers keys 1..N through YTP.moveSlot, a click without movement still jumps, and ArrowUp/ArrowDown move the row for keyboard users. Reduced motion skips the FLIP and settle animations. Deviation: no permanent hint paragraph (it cost 32px of popup height); the status line reports the new key after a move, and the grip carries title/aria-label.",
+      "previewUrl": "http://127.0.0.1:8791/popup.html"
+    }
+  }
+}

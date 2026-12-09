@@ -1,0 +1,34 @@
+{
+  "title": "Move a checkpoint to another key",
+  "brief": "Drag handle for the yt-plgn popup (380px). A musician with checkpoints on keys 1, 2 and 3 wants to drag one checkpoint onto another key and swap their values, and must never be offered an empty key as a destination. Problem to fix: the grip built in the first pass sat next to the destructive clear button at the right edge of the row. Brief is placement, gesture feedback and motion for the handle, in the row, in both themes.",
+  "artboards": [
+    {
+      "file": "01-gutter-grip.html",
+      "title": "Gutter grip",
+      "tradeoff": "Fixed 18px left gutter, always visible, dots become a rail while dragging; maximum discoverability and one stable target, at the cost of 18px of name width and a taller left column on empty rows",
+      "width": 380,
+      "height": 700
+    },
+    {
+      "file": "02-grip-in-badge.html",
+      "title": "Grip lives in the badge",
+      "tradeoff": "The handle takes over the badge cell on hover and focus, so the row keeps its exact width; the gesture target changes size between states, and touch (no hover) has to keep the grip permanently and push the number into the always-visible jump-key chip",
+      "width": 380,
+      "height": 700
+    },
+    {
+      "file": "03-swap-preview.html",
+      "title": "Swap preview",
+      "tradeoff": "Gutter grip plus a live preview of the incoming checkpoint on the row under the pointer, so the drop is never a guess; the target row shows two values at once while you hover, which is noise if swapping is rare",
+      "width": 380,
+      "height": 700
+    },
+    {
+      "file": "04-live-drag.html",
+      "title": "Live drag",
+      "tradeoff": "The handle takes over the badge cell on hover or focus, so the row keeps its width and the whole 30x28 cell is the drag target; the row then leaves the list and follows the pointer while the others slide with FLIP to open a hole, and dropping renumbers the keys 1..N in the new order, which means every key below the drop point changes and the handle covers the number, whose click is preserved as a click without dragging",
+      "width": 380,
+      "height": 700
+    }
+  ]
+}
